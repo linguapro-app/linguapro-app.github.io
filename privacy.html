@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinguaPro — الخصوصية واستخدام البيانات</title>
+<meta name="description" content="إيه اللي LinguaPro بيحفظه، وفين، وليه: الترجمة، الحساب، الملفات، المسودات بدون إنترنت، وشات الأصحاب.">
+<link rel="canonical" href="https://linguapro-app.github.io/privacy.html">
+<meta name="theme-color" content="#EFF7F4">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="LinguaPro">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="LinguaPro — الخصوصية واستخدام البيانات">
+<meta property="og:description" content="إيه اللي LinguaPro بيحفظه، وفين، وليه.">
+<meta property="og:url" content="https://linguapro-app.github.io/privacy.html">
+<meta property="og:image" content="https://linguapro-app.github.io/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mint:#EFF7F4; --emerald:#0E9A6E; --ink:#22255C; --soft:#CFF2E2;
+    --card:#ffffff; --mute:rgba(34,37,92,.60); --line:rgba(34,37,92,.10);
+    --hair:rgba(34,37,92,.07); --surface:#F5F7F6;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--mint); color:var(--ink);
+    font-family:'IBM Plex Sans Arabic','Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:16.5px; line-height:1.85; -webkit-font-smoothing:antialiased;
+  }
+  body.en{font-family:'Manrope','IBM Plex Sans Arabic',system-ui,sans-serif}
+  a{color:var(--emerald)}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px}
+
+  .nav{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:22px 0}
+  .lockup{display:flex; align-items:center; gap:10px; text-decoration:none}
+  .lockup svg{width:30px; height:30px; display:block}
+  .wordmark{font-family:'Manrope',sans-serif; font-weight:800; font-size:21px; letter-spacing:-.02em; color:var(--ink)}
+  .wordmark span{color:var(--emerald)}
+  .langbtn{font-family:'Manrope',sans-serif; font-size:13px; font-weight:700; color:var(--ink); background:transparent; border:1px solid var(--line); border-radius:999px; padding:6px 13px; cursor:pointer; min-width:46px}
+  .langbtn:hover{border-color:rgba(34,37,92,.25)}
+
+  .policy{max-width:720px; margin:8px auto 0; padding:34px 0 10px}
+  .policy h1{font-size:clamp(30px,5vw,42px); line-height:1.25; font-weight:700; letter-spacing:-.01em; margin:0 0 10px}
+  .stamp{font-size:13px; color:var(--mute); margin:0 0 30px}
+  .policy h2{font-size:18px; font-weight:700; margin:34px 0 8px}
+  .policy p{margin:0 0 12px; color:rgba(34,37,92,.82)}
+  .policy ul{margin:0 0 12px; padding-inline-start:22px; color:rgba(34,37,92,.82)}
+  .policy li{margin:0 0 6px}
+  .policy b{font-weight:600; color:var(--ink)}
+  .card{background:var(--card); border:1px solid var(--hair); border-radius:18px; padding:22px 24px 10px; margin:0 0 6px}
+  .card h2:first-child{margin-top:12px}
+  .contact{margin-top:34px; padding-top:22px; border-top:1px solid var(--line); font-size:15px; color:var(--mute)}
+  .contact a{font-family:'Manrope',sans-serif; font-weight:700; direction:ltr; unicode-bidi:embed; display:inline-block; text-decoration:none; border-bottom:1.5px solid rgba(14,154,110,.35)}
+
+  footer{margin-top:56px; border-top:1px solid var(--line); padding:24px 0 44px}
+  .foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:13.5px; color:var(--mute)}
+  .foot .lockup svg{width:22px; height:22px}
+  .foot .wordmark{font-size:16px}
+  .foot a{text-decoration:none; color:var(--emerald); font-weight:600}
+  .foot a:hover{text-decoration:underline}
+
+  @media (max-width:600px){
+    body{font-size:16px}
+    .wrap{padding:0 18px}
+    .card{padding:18px 18px 6px}
+    .policy{padding-top:22px}
+  }
+</style>
+</head>
+<body>
+
+<header class="wrap nav">
+  <a class="lockup" href="index.html" aria-label="LinguaPro">
+    <svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="325" y="255" width="154" height="514" fill="#0E9A6E"/><rect x="325" y="615" width="374" height="154" fill="#0E9A6E"/></svg>
+    <span class="wordmark">Lingua<span>Pro</span></span>
+  </a>
+  <button class="langbtn" id="langBtn" type="button" aria-label="Switch language">EN</button>
+</header>
+
+<main class="wrap">
+  <article class="policy">
+    <h1 data-ar="الخصوصية واستخدام البيانات" data-en="Privacy and data use">الخصوصية واستخدام البيانات</h1>
+    <p class="stamp" data-ar="آخر تحديث: ديسمبر ٢٠٢٦" data-en="Last updated: December 2026">آخر تحديث: ديسمبر ٢٠٢٦</p>
+
+    <div class="card">
+      <h2 data-ar="الترجمة" data-en="Translations">الترجمة</h2>
+      <p data-ar="تتم الترجمة بواسطة Google Gemini (الباقة المجانية). النص الذي تترجمه يُرسل إلى Google. قد تستخدمه Google لتحسين منتجاتها وقد يراجعه أشخاص لديها. لا تُدخل بيانات خاصة أو مالية أو طبية." data-en="Translations are made by Google Gemini (free tier). The text you translate is sent to Google. Google may use it to improve its products, and people at Google may review it. Do not enter private, financial or medical details.">تتم الترجمة بواسطة Google Gemini (الباقة المجانية). النص الذي تترجمه يُرسل إلى Google. قد تستخدمه Google لتحسين منتجاتها وقد يراجعه أشخاص لديها. لا تُدخل بيانات خاصة أو مالية أو طبية.</p>
+
+      <h2 data-ar="حسابك" data-en="Your account">حسابك</h2>
+      <p data-ar="عند إنشاء حساب نخزّن بريدك واسمك والترجمات والكلمات التي تختار حفظها. يمكنك تصديرها أو حذف حسابك وكل بياناتك المحفوظة من صفحة الحساب." data-en="If you create an account we store your email, your name, and the translations and words you choose to save. You can export them or delete your account and all saved data in Account.">عند إنشاء حساب نخزّن بريدك واسمك والترجمات والكلمات التي تختار حفظها. يمكنك تصديرها أو حذف حسابك وكل بياناتك المحفوظة من صفحة الحساب.</p>
+
+      <h2 data-ar="من غير حساب" data-en="Without an account">من غير حساب</h2>
+      <p data-ar="بدون حساب تعمل الترجمة أيضًا. يستخدم التطبيق جلسة مجهولة فقط لتحديد الاستخدام اليومي، ولا يخزن اسمًا أو بريدًا." data-en="Without an account, translating still works. The app uses an anonymous session only to limit daily use. It stores no name or email.">بدون حساب تعمل الترجمة أيضًا. يستخدم التطبيق جلسة مجهولة فقط لتحديد الاستخدام اليومي، ولا يخزن اسمًا أو بريدًا.</p>
+
+      <h2 data-ar="المسودات بدون إنترنت وصورة ملفك" data-en="Offline drafts and your photo">المسودات بدون إنترنت وصورة ملفك</h2>
+      <p data-ar="المسودات بدون إنترنت تعمل على هاتفك عبر Google ML Kit، ويبقى النص على الجهاز. قد يرسل ML Kit إحصاءات استخدام مجهولة إلى Google. تُخزَّن صورة ملفك الشخصي بشكل خاص في حسابك ولا يراها غيرك." data-en="Offline drafts run on your phone with Google ML Kit. The text stays on the device. ML Kit may send anonymous usage statistics to Google. Your profile photo is stored privately in your account and can be seen only by you.">المسودات بدون إنترنت تعمل على هاتفك عبر Google ML Kit، ويبقى النص على الجهاز. قد يرسل ML Kit إحصاءات استخدام مجهولة إلى Google. تُخزَّن صورة ملفك الشخصي بشكل خاص في حسابك ولا يراها غيرك.</p>
+
+      <h2 data-ar="الملفات" data-en="Files">الملفات</h2>
+      <p data-ar="لما تترجم ملف (PDF أو صورة أو نص أو Word)، محتواه بيتبعت لجوجل Gemini عشان يتقرا ويترجم. في النسخة المجانية ممكن جوجل تستخدمه لتحسين منتجاتها، فماترفعش مستندات حساسة. إحنا مابنحتفظش بالملف ولا بنصه على سيرفراتنا. بنحفظ بس الترجمات اللي تختار تحفظها." data-en="When you translate a file (PDF, image, text or Word), its content is sent to Google Gemini to be read and translated. On the free tier Google may use it to improve its products, so do not upload sensitive documents. We do not keep the file or its text on our servers. Only the translations you choose to save are stored.">لما تترجم ملف (PDF أو صورة أو نص أو Word)، محتواه بيتبعت لجوجل Gemini عشان يتقرا ويترجم. في النسخة المجانية ممكن جوجل تستخدمه لتحسين منتجاتها، فماترفعش مستندات حساسة. إحنا مابنحتفظش بالملف ولا بنصه على سيرفراتنا. بنحفظ بس الترجمات اللي تختار تحفظها.</p>
+
+      <h2 data-ar="شات الأصحاب" data-en="Friends chat">شات الأصحاب</h2>
+      <p data-ar="رسايلك لأصحابك بتتحفظ على السيرفر عشان صاحبك يشوفها: النص اللي بتكتبه، والإيموجي والملصقات، ووقت قراءة الرسالة. ومعاها كود الصداقة واسمك الأول وعدد أيام المذاكرة. الحظر والإبلاغ موجودين في كل محادثة، ولما تبلّغ، آخر ٢٠ رسالة في المحادثة بتتحفظ للمراجعة. مسح الرسالة بيمسح نصها ويظهر مكانها إنها اتمسحت. الإشعارات بتظهر اسم المرسل بس، مش نص الرسالة." data-en="Your messages to your friends are stored on our server so your friend can see them: the text you type, emoji and stickers, and when your message was read. Along with them we store your friend code, your first name and your study streak. Block and report are available in every chat, and when you report, the last 20 messages of that chat are saved for review. Deleting a message removes its text and leaves a note in its place. Notifications show only the sender name, never the message.">رسايلك لأصحابك بتتحفظ على السيرفر عشان صاحبك يشوفها: النص اللي بتكتبه، والإيموجي والملصقات، ووقت قراءة الرسالة. ومعاها كود الصداقة واسمك الأول وعدد أيام المذاكرة. الحظر والإبلاغ موجودين في كل محادثة، ولما تبلّغ، آخر ٢٠ رسالة في المحادثة بتتحفظ للمراجعة. مسح الرسالة بيمسح نصها ويظهر مكانها إنها اتمسحت. الإشعارات بتظهر اسم المرسل بس، مش نص الرسالة.</p>
+
+      <h2 data-ar="السن" data-en="Age">السن</h2>
+      <p data-ar="الحسابات لمن عمره 16 سنة أو أكتر. بنطلب منك تأكيد ده بخانة اختيار فقط، ومش بنجمع ولا بنخزن تاريخ ميلادك. الترجمة بدون حساب ما ليهاش حد سن." data-en="Accounts are for people aged 16 or older. We only ask you to confirm this with a checkbox. We do not collect or store your date of birth. Translating without an account has no age limit.">الحسابات لمن عمره 16 سنة أو أكتر. بنطلب منك تأكيد ده بخانة اختيار فقط، ومش بنجمع ولا بنخزن تاريخ ميلادك. الترجمة بدون حساب ما ليهاش حد سن.</p>
+
+      <h2 data-ar="الترجمة الطبية" data-en="Medical translations">الترجمة الطبية</h2>
+      <p data-ar="الترجمة الطبية للمساعدة فقط وليست بديلًا عن مترجم محترف أو طبيب." data-en="Medical translations are a help, not a substitute for a professional translator or a doctor.">الترجمة الطبية للمساعدة فقط وليست بديلًا عن مترجم محترف أو طبيب.</p>
+    </div>
+
+    <p class="contact"><span data-ar="لو فيه حاجة هنا مش واضحة، أو عايز تسأل عن بياناتك:" data-en="If anything here is unclear, or you want to ask about your data:">لو فيه حاجة هنا مش واضحة، أو عايز تسأل عن بياناتك:</span> <a href="mailto:linguapro.support@gmail.com">linguapro.support@gmail.com</a></p>
+  </article>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <a class="lockup" href="index.html">
+      <svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="325" y="255" width="154" height="514" fill="#0E9A6E"/><rect x="325" y="615" width="374" height="154" fill="#0E9A6E"/></svg>
+      <span class="wordmark">Lingua<span>Pro</span></span>
+    </a>
+    <a href="index.html" data-ar="الصفحة الرئيسية" data-en="Home">الصفحة الرئيسية</a>
+    <a href="mailto:linguapro.support@gmail.com">linguapro.support@gmail.com</a>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var root=document.documentElement, btn=document.getElementById('langBtn');
+  function setLang(l){
+    root.lang = l==='en' ? 'en' : 'ar';
+    root.dir  = l==='en' ? 'ltr' : 'rtl';
+    document.body.classList.toggle('en', l==='en');
+    var nodes=document.querySelectorAll('[data-ar]');
+    for(var i=0;i<nodes.length;i++){
+      var v=nodes[i].getAttribute('data-'+l);
+      if(v) nodes[i].textContent=v;
+    }
+    btn.textContent = l==='en' ? 'ع' : 'EN';
+    try{ localStorage.setItem('lp.lang', l); }catch(e){}
+  }
+  btn.addEventListener('click', function(){ setLang(root.lang==='en'?'ar':'en'); });
+  try{
+    var saved = localStorage.getItem('lp.lang');
+    if(saved==='en') setLang('en');
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
