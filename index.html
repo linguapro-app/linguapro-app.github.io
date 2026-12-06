@@ -61,6 +61,7 @@
     color:#fff; background:var(--emerald); border:0; border-radius:14px; padding:15px 24px; cursor:pointer;
     box-shadow:0 6px 18px rgba(14,154,110,.22); transition:transform .15s ease, box-shadow .15s ease;
   }
+  a.btn{text-decoration:none}
   .btn:hover{transform:translateY(-1px); box-shadow:0 9px 22px rgba(14,154,110,.26)}
   .btn:active{transform:translateY(0)}
   .btn svg{width:18px; height:18px}
@@ -70,8 +71,6 @@
   #req p{margin:0 0 12px; font-size:15px; line-height:1.75; color:rgba(34,37,92,.82)}
   .mailrow{display:flex; flex-wrap:wrap; align-items:center; gap:10px}
   .mail{font-family:'Manrope',sans-serif; font-weight:700; font-size:14.5px; color:var(--emerald); text-decoration:none; border-bottom:1.5px solid rgba(14,154,110,.35); padding-bottom:1px; direction:ltr; unicode-bidi:embed}
-  .copybtn{font-family:inherit; font-size:13px; color:var(--ink); background:var(--surface); border:1px solid var(--line); border-radius:9px; padding:6px 12px; cursor:pointer}
-  .copybtn:hover{background:#eef1f0}
 
   .stage{position:relative; display:flex; justify-content:center; padding:10px 0}
   .stage::before{content:""; position:absolute; inset:auto 0 0 0; height:78%; background:radial-gradient(60% 60% at 50% 50%, rgba(14,154,110,.13), rgba(14,154,110,0) 70%); border-radius:50%; z-index:0}
@@ -140,11 +139,16 @@
   .shot-code{font-family:'Manrope',sans-serif;font-weight:700;font-size:11px;letter-spacing:.08em;color:var(--emerald);background:#fff;border:1px dashed rgba(14,154,110,.45);border-radius:8px;padding:4px 10px;direction:ltr}
   .shot-presence{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--mute)}
   .shot-dot{width:6px;height:6px;border-radius:50%;background:var(--emerald);display:inline-block}
-  .shot-bubbles{display:flex;align-items:center;gap:5px}
-  .shot-bub{width:27px;height:27px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
-  .shot-bub.me{background:var(--emerald);border-color:var(--emerald);margin-inline-start:auto}
+  .shot-thread{display:flex;flex-direction:column;gap:6px}
+  .shot-msg{display:inline-flex;align-items:flex-end;gap:7px;max-width:88%;align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px;border-end-start-radius:4px;padding:4px 9px 3px;font-size:9.5px;line-height:1.6;color:rgba(34,37,92,.88)}
+  .shot-msg.me{align-self:flex-end;background:#E7F6EF;border-color:transparent;border-end-start-radius:12px;border-end-end-radius:4px}
+  .shot-msg .shot-time{font-style:normal;font-size:7.5px;color:var(--mute);white-space:nowrap}
+  .shot-msg .shot-tick{color:#2C7FD0;font-weight:700;font-style:normal}
+  .shot-emo{font-size:19px;line-height:1;padding:4px 8px 3px}
+  .shot-pick{display:flex;gap:6px;margin-top:2px;font-size:10px;color:var(--mute)}
   .foot-mail{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
   .foot-mail-note{font-size:12px;color:rgba(34,37,92,.48);line-height:1.5}
+  .foot-legal{font-size:12.5px;color:rgba(34,37,92,.62);font-weight:500;margin-top:2px}
 
   @media (max-width:860px){
     .hero{grid-template-columns:1fr; gap:34px; padding-top:22px}
@@ -176,20 +180,13 @@
       <h1><span data-ar="لغتك،" data-en="Your language,">لغتك،</span> <span class="accent" data-ar="في جيبك" data-en="in your pocket">في جيبك</span></h1>
       <p class="lede" data-ar="مترجم ذكي إنت اللي تختار فيه الأسلوب والنبرة، ويشرحلك كل اختيار ترجمي، وبيفهم لهجتنا المصرية." data-en="A smart translator where you choose the style and the tone, it explains every choice it makes, and it understands Egyptian dialect.">مترجم ذكي إنت اللي تختار فيه الأسلوب والنبرة، ويشرحلك كل اختيار ترجمي، وبيفهم لهجتنا المصرية.</p>
       <div class="cta-row">
-        <button class="btn" id="getBtn" type="button">
+        <a class="btn" id="getBtn" href="https://github.com/linguapro-app/linguapro-app.github.io/releases/download/v1.0.0/LinguaPro-1.0.0.apk" download>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
-          <span data-ar="اطلب نسخة الأندرويد المبكرة" data-en="Request the early Android build">اطلب نسخة الأندرويد المبكرة</span>
-        </button>
-        <span class="cta-note" data-ar="التطبيق لسه مش على المتجر. النسخة بتوصلك على إيميلك." data-en="The app is not on a store yet. The build reaches you by email.">التطبيق لسه مش على المتجر. النسخة بتوصلك على إيميلك.</span>
+          <span data-ar="حمّل نسخة الأندرويد المبكرة" data-en="Download the early Android build">حمّل نسخة الأندرويد المبكرة</span>
+        </a>
+        <span class="cta-note" data-ar="نسخة أولى لأندرويد، مش على المتجر لسه." data-en="An early build for Android. Not on a store yet.">نسخة أولى لأندرويد، مش على المتجر لسه.</span>
       </div>
 
-      <div id="req" hidden>
-        <p data-ar="النسخة المبكرة بتتبني دلوقتي. ابعت لنا على الإيميل ده وهنبعتلك ملف التثبيت (APK) أول ما يجهز." data-en="The early build is being prepared now. Email us and we will send you the APK as soon as it is ready.">النسخة المبكرة بتتبني دلوقتي. ابعت لنا على الإيميل ده وهنبعتلك ملف التثبيت (APK) أول ما يجهز.</p>
-        <div class="mailrow">
-          <a class="mail" href="mailto:linguapro.support@gmail.com?subject=LinguaPro%20early%20build">linguapro.support@gmail.com</a>
-          <button class="copybtn" id="copyBtn" type="button" data-ar="نسخ الإيميل" data-en="Copy email">نسخ الإيميل</button>
-        </div>
-      </div>
     </div>
 
     <div class="stage">
@@ -291,16 +288,16 @@
           <span class="shot-code">LP-7K2Q</span>
           <span class="shot-presence"><i class="shot-dot"></i><span data-ar="أونلاين" data-en="Online">أونلاين</span></span>
         </div>
-        <div class="shot-bubbles">
-          <span class="shot-bub">👏</span>
-          <span class="shot-bub">🔥</span>
-          <span class="shot-bub">🎯</span>
-          <span class="shot-bub me">❤️</span>
+        <div class="shot-thread">
+          <span class="shot-msg"><span data-ar="خلّصت المحاضرة؟" data-en="Did you finish the lecture?">خلّصت المحاضرة؟</span><i class="shot-time">9:41</i></span>
+          <span class="shot-msg me"><span data-ar="لسه آخر صفحتين" data-en="Almost, two pages left">لسه آخر صفحتين</span><i class="shot-time">9:41 <b class="shot-tick">✓✓</b></i></span>
+          <span class="shot-msg shot-emo">🔥</span>
+          <span class="shot-msg me shot-emo">📄</span>
         </div>
       </div>
       <div class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.2-6.4"/><path d="M8 11h8"/><path d="M8 15h5"/><path d="M20 4v4h-4"/></svg></div>
       <h3 data-ar="شات الأصحاب" data-en="Friends chat">شات الأصحاب</h3>
-      <p data-ar="تكلّم أصحابك جوه التطبيق بكود صداقة، وابعتلهم إيموجي وملصقات، من غير ما تسيب اللي بتشتغل عليه." data-en="Talk to your friends inside the app with a friend code, send emoji and stickers, without leaving what you are working on.">تكلّم أصحابك جوه التطبيق بكود صداقة، وابعتلهم إيموجي وملصقات، من غير ما تسيب اللي بتشتغل عليه.</p>
+      <p data-ar="ضيف صاحبك بكود، واتكلموا جوه التطبيق بالكلام والإيموجي والملصقات، وشوف رسالتك اتقرأت إمتى، وفيه حظر وإبلاغ." data-en="Add a friend with a code, chat inside the app with text, emoji and stickers, see when your message was read, and block or report.">ضيف صاحبك بكود، واتكلموا جوه التطبيق بالكلام والإيموجي والملصقات، وشوف رسالتك اتقرأت إمتى، وفيه حظر وإبلاغ.</p>
     </article>
   </section>
 
@@ -328,6 +325,7 @@
     <div class="foot-mail">
       <a href="mailto:linguapro.support@gmail.com">linguapro.support@gmail.com</a>
       <span class="foot-mail-note" data-ar="للدعم والاستفسار" data-en="for support and questions">للدعم والاستفسار</span>
+      <a class="foot-legal" href="privacy.html" data-ar="سياسة الخصوصية" data-en="Privacy policy">سياسة الخصوصية</a>
     </div>
   </div>
 </footer>
@@ -348,19 +346,6 @@
   }
   btn.addEventListener('click', function(){ setLang(root.lang==='en'?'ar':'en'); });
 
-  var get=document.getElementById('getBtn'), panel=document.getElementById('req');
-  get.addEventListener('click', function(){
-    panel.hidden=false;
-    panel.scrollIntoView({behavior:'smooth', block:'nearest'});
-  });
-  var copy=document.getElementById('copyBtn');
-  copy.addEventListener('click', function(){
-    var mail='linguapro.support@gmail.com';
-    if(navigator.clipboard){ navigator.clipboard.writeText(mail); }
-    var old=copy.textContent;
-    copy.textContent = root.lang==='en' ? 'Copied' : 'اتنسخ';
-    setTimeout(function(){ copy.textContent=old; }, 1600);
-  });
 })();
 </script>
 </body>
