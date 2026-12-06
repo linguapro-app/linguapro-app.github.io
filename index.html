@@ -120,6 +120,32 @@
   .credit{display:flex;align-items:baseline;gap:9px;direction:ltr}
   .credit-label{font-family:'Manrope',sans-serif;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(34,37,92,.42)}
   .credit-name{font-family:'Mrs Saint Delafield',cursive;font-size:24px;line-height:.9;color:rgba(34,37,92,.88);display:inline-block;transform:rotate(-4deg);transform-origin:left center}
+  .shot{background:var(--surface);border:1px solid var(--hair);border-radius:14px;padding:12px;margin:0 0 16px;overflow:hidden}
+  .shot-lbl{font-size:9.5px;font-weight:600;color:rgba(34,37,92,.5);margin:0 0 5px}
+  .shot-chips{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 9px}
+  .shot-chip{font-size:9.5px;line-height:1.5;padding:3px 8px;border-radius:999px;border:1px solid var(--line);background:#fff;color:rgba(34,37,92,.7);white-space:nowrap}
+  .shot-chip.on{background:var(--emerald);border-color:var(--emerald);color:#fff}
+  .shot-tabs{display:flex;gap:12px;border-bottom:1px solid var(--line);padding-bottom:7px;margin:0 0 8px;font-size:9.5px;color:var(--mute)}
+  .shot-tabs b{color:var(--emerald);font-weight:600;box-shadow:inset 0 -2px 0 var(--emerald);padding-bottom:7px;margin-bottom:-8px}
+  .shot-line{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:9.5px;color:rgba(34,37,92,.78);padding:2.5px 0}
+  .shot-line em{font-style:normal;color:var(--emerald);font-weight:600;direction:ltr;unicode-bidi:embed}
+  .shot-file{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 9px;margin:0 0 8px}
+  .shot-file svg{width:15px;height:15px;stroke:var(--emerald);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+  .shot-file-name{font-size:9.5px;font-weight:600;color:rgba(34,37,92,.85)}
+  .shot-file-meta{font-size:8.5px;color:var(--mute)}
+  .shot-para{background:#fff;border:1px solid var(--line);border-radius:9px;padding:7px 9px;font-size:9px;line-height:1.65;color:rgba(34,37,92,.75)}
+  .shot-para b{display:block;color:var(--emerald);font-weight:600;margin-bottom:2px;font-size:8.5px}
+  .shot-para em{font-style:normal;display:block;direction:ltr;unicode-bidi:embed;text-align:left;color:rgba(34,37,92,.9)}
+  .shot-coderow{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+  .shot-code{font-family:'Manrope',sans-serif;font-weight:700;font-size:11px;letter-spacing:.08em;color:var(--emerald);background:#fff;border:1px dashed rgba(14,154,110,.45);border-radius:8px;padding:4px 10px;direction:ltr}
+  .shot-presence{display:flex;align-items:center;gap:6px;font-size:9px;color:var(--mute)}
+  .shot-dot{width:6px;height:6px;border-radius:50%;background:var(--emerald);display:inline-block}
+  .shot-bubbles{display:flex;align-items:center;gap:5px}
+  .shot-bub{width:27px;height:27px;border-radius:50%;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1}
+  .shot-bub.me{background:var(--emerald);border-color:var(--emerald);margin-inline-start:auto}
+  .foot-mail{display:flex;flex-direction:column;gap:2px;align-items:flex-start}
+  .foot-mail-note{font-size:12px;color:rgba(34,37,92,.48);line-height:1.5}
+
   @media (max-width:860px){
     .hero{grid-template-columns:1fr; gap:34px; padding-top:22px}
     .stage{order:2; padding:0}
@@ -200,21 +226,78 @@
 
   <section class="grid">
     <article class="card">
+      <div class="shot">
+        <p class="shot-lbl" data-ar="أسلوب الترجمة" data-en="Translation style">أسلوب الترجمة</p>
+        <div class="shot-chips">
+          <span class="shot-chip on" data-ar="يومي طبيعي" data-en="Everyday">يومي طبيعي</span>
+          <span class="shot-chip" data-ar="أدبي" data-en="Literary">أدبي</span>
+          <span class="shot-chip" data-ar="أكاديمي" data-en="Academic">أكاديمي</span>
+          <span class="shot-chip" data-ar="قانوني" data-en="Legal">قانوني</span>
+          <span class="shot-chip" data-ar="صحفي" data-en="Journalistic">صحفي</span>
+          <span class="shot-chip" data-ar="تقني" data-en="Technical">تقني</span>
+        </div>
+        <p class="shot-lbl" data-ar="الوضع" data-en="Mode">الوضع</p>
+        <div class="shot-chips" style="margin-bottom:0">
+          <span class="shot-chip on" data-ar="دقيق" data-en="Accurate">دقيق</span>
+          <span class="shot-chip" data-ar="حرفي" data-en="Literal">حرفي</span>
+          <span class="shot-chip" data-ar="احترافي" data-en="Professional">احترافي</span>
+        </div>
+      </div>
       <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7h10"/><path d="M9 4v3"/><path d="M6.5 7c.6 4 2.9 7 6.5 8.5"/><path d="M13 7c-.7 4.2-3.2 7.3-7 9"/><path d="m14 20 4-9 4 9"/><path d="M15.5 17h5"/></svg></div>
       <h3 data-ar="الأسلوب في إيدك" data-en="You pick the style">الأسلوب في إيدك</h3>
       <p data-ar="ستة أساليب: يومي طبيعي، أدبي، أكاديمي، قانوني، صحفي، تقني، وتلات أوضاع: دقيق، حرفي، احترافي." data-en="Six styles: everyday, literary, academic, legal, journalistic, technical. Three modes: accurate, literal, professional.">ستة أساليب: يومي طبيعي، أدبي، أكاديمي، قانوني، صحفي، تقني، وتلات أوضاع: دقيق، حرفي، احترافي.</p>
     </article>
     <article class="card">
+      <div class="shot">
+        <div class="shot-tabs">
+          <span data-ar="التعابير" data-en="Expressions">التعابير</span>
+          <b data-ar="المفردات" data-en="Vocabulary">المفردات</b>
+          <span data-ar="النحو" data-en="Grammar">النحو</span>
+          <span data-ar="بدائل" data-en="Alternatives">بدائل</span>
+        </div>
+        <div class="shot-line"><span data-ar="اتأجل" data-en="اتأجل">اتأجل</span><em data-ar="postponed" data-en="postponed">postponed</em></div>
+        <div class="shot-line"><span data-ar="الأجندة" data-en="الأجندة">الأجندة</span><em data-ar="the agenda" data-en="the agenda">the agenda</em></div>
+        <div class="shot-line"><span data-ar="المستوى اللغوي" data-en="Register">المستوى اللغوي</span><em data-ar="informal" data-en="informal">informal</em></div>
+      </div>
       <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8"/><path d="M8 12h5"/></svg></div>
       <h3 data-ar="الشرح والتحليل" data-en="Explanation and insight">الشرح والتحليل</h3>
       <p data-ar="مع كل ترجمة: التعابير، المفردات، النحو، وبدائل، عشان تفهم ليه الجملة اتترجمت كده." data-en="With every translation: expressions, vocabulary, grammar and alternatives, so you see why it came out that way.">مع كل ترجمة: التعابير، المفردات، النحو، وبدائل، عشان تفهم ليه الجملة اتترجمت كده.</p>
     </article>
     <article class="card">
+      <div class="shot">
+        <div class="shot-file">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
+          <div>
+            <div class="shot-file-name" data-ar="محاضرة_الأسبوع_الثالث.pdf" data-en="lecture_week_3.pdf">محاضرة_الأسبوع_الثالث.pdf</div>
+            <div class="shot-file-meta" data-ar="2.4 ميجا · PDF" data-en="2.4 MB · PDF">2.4 ميجا · PDF</div>
+          </div>
+        </div>
+        <p class="shot-lbl" data-ar="الكلمات المهمة" data-en="Key words">الكلمات المهمة</p>
+        <div class="shot-chips">
+          <span class="shot-chip" data-ar="الأسلوب" data-en="Style">الأسلوب</span>
+          <span class="shot-chip" data-ar="النبرة" data-en="Tone">النبرة</span>
+          <span class="shot-chip" data-ar="المصطلح" data-en="Term">المصطلح</span>
+        </div>
+        <div class="shot-para"><b data-ar="فقرة" data-en="Paragraph">فقرة</b><em data-ar="The lecture will start at ten in the main hall." data-en="The lecture will start at ten in the main hall.">The lecture will start at ten in the main hall.</em></div>
+      </div>
       <div class="ic"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></svg></div>
       <h3 data-ar="ترجمة ملف" data-en="Translate a file">ترجمة ملف</h3>
       <p data-ar="PDF أو وورد أو نص أو صورة صفحة. التطبيق بيطلّع الكلمات المهمة ويترجمها فقرة فقرة." data-en="PDF, Word, text or a photo of a page. The app pulls out the key words and translates it paragraph by paragraph.">PDF أو وورد أو نص أو صورة صفحة. التطبيق بيطلّع الكلمات المهمة ويترجمها فقرة فقرة.</p>
     </article>
     <article class="card">
+      <div class="shot">
+        <div class="shot-coderow">
+          <span class="shot-lbl" style="margin:0" data-ar="كودك" data-en="Your code">كودك</span>
+          <span class="shot-code">LP-7K2Q</span>
+          <span class="shot-presence"><i class="shot-dot"></i><span data-ar="أونلاين" data-en="Online">أونلاين</span></span>
+        </div>
+        <div class="shot-bubbles">
+          <span class="shot-bub">👏</span>
+          <span class="shot-bub">🔥</span>
+          <span class="shot-bub">🎯</span>
+          <span class="shot-bub me">❤️</span>
+        </div>
+      </div>
       <div class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-3.2-6.4"/><path d="M8 11h8"/><path d="M8 15h5"/><path d="M20 4v4h-4"/></svg></div>
       <h3 data-ar="شات الأصحاب" data-en="Friends chat">شات الأصحاب</h3>
       <p data-ar="تكلّم أصحابك جوه التطبيق بكود صداقة، وابعتلهم إيموجي وملصقات، من غير ما تسيب اللي بتشتغل عليه." data-en="Talk to your friends inside the app with a friend code, send emoji and stickers, without leaving what you are working on.">تكلّم أصحابك جوه التطبيق بكود صداقة، وابعتلهم إيموجي وملصقات، من غير ما تسيب اللي بتشتغل عليه.</p>
@@ -242,7 +325,10 @@
       </div>
     </div>
     <span data-ar="تطبيق أندرويد · نسخة أولى · صنع في مصر" data-en="Android app · early build · made in Egypt">تطبيق أندرويد · نسخة أولى · صنع في مصر</span>
-    <a href="mailto:linguapro.support@gmail.com">linguapro.support@gmail.com</a>
+    <div class="foot-mail">
+      <a href="mailto:linguapro.support@gmail.com">linguapro.support@gmail.com</a>
+      <span class="foot-mail-note" data-ar="للدعم والاستفسار" data-en="for support and questions">للدعم والاستفسار</span>
+    </div>
   </div>
 </footer>
 
