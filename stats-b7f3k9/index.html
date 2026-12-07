@@ -30,11 +30,17 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #33465a;backgr
 var URL_='https://fuzvmonlojxexgluwlen.supabase.co/rest/v1/rpc/';
 var APIKEY='sb_publishable__C9Cu5yG8SwQigsnyrbhHw_ls2XYb_p';
 var app=document.getElementById('app');
-var key=null;
-if(location.hash.length>1){key=decodeURIComponent(location.hash.slice(1));try{localStorage.setItem('lp_stats_key',key)}catch(e){}history.replaceState(null,'',location.pathname)}
-if(!key){try{key=localStorage.getItem('lp_stats_key')}catch(e){}}
+var key=null,setupTok=null;
+if(location.hash.indexOf('#setup=')===0){setupTok=decodeURIComponent(location.hash.slice(7))}
+if(location.hash.length>1){history.replaceState(null,'',location.pathname)}
+try{key=localStorage.getItem('lp_stats_s')}catch(e){}
+function rpc(fn,body){return fetch(URL_+fn,{method:'POST',headers:{apikey:APIKEY,'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json()})}
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function ask(msg){app.textContent='';var c=el('div','card');c.appendChild(el('div','note',msg||'اكتب المفتاح'));var i=el('input');i.placeholder='key';c.appendChild(i);var b=el('button',null,'دخول');b.onclick=function(){key=i.value.trim();try{localStorage.setItem('lp_stats_key',key)}catch(e){}load()};c.appendChild(b);app.appendChild(c)}
+function form(title,hint,btn,visible,onsubmit,err){app.textContent='';var c=el('div','card');c.appendChild(el('div','note',title));if(hint)c.appendChild(el('div','note',hint));if(err){var e=el('div','note',err);e.style.color='#ff8a80';c.appendChild(e)}var i=el('input');i.placeholder='كلمة السر';i.type=visible?'text':'password';i.autocomplete=visible?'off':'current-password';c.appendChild(i);var b=el('button',null,btn);var go=function(){onsubmit(i.value)};b.onclick=go;i.onkeydown=function(e){if(e.key==='Enter')go()};c.appendChild(b);app.appendChild(c)}
+function saveSession(s){key=s;try{localStorage.setItem('lp_stats_s',s)}catch(e){}load()}
+function errText(r){return r&&r.error==='locked'?'محاولات كتير. استنى شوية وجرّب تاني.':'كلمة السر مش صح.'}
+function doLogin(err){form('اكتب كلمة السر','','دخول',false,function(v){rpc('stats_login',{p_password:v}).then(function(r){if(r&&r.session)saveSession(r.session);else doLogin(errText(r))}).catch(function(){doLogin('مشكلة في الاتصال.')})},err)}
+function doSetup(err){form('اختار كلمة سر للصفحة دي','٨ حروف أو أرقام على الأقل. هتتكتب مرة واحدة بس، والتليفون هيفتكرها.','حفظ',true,function(v){rpc('stats_setup',{p_token:setupTok,p_password:v}).then(function(r){if(r&&r.session){setupTok=null;saveSession(r.session)}else if(r&&r.error==='short')doSetup('قصيرة. لازم ٨ على الأقل.');else{setupTok=null;try{localStorage.removeItem('lp_stats_s')}catch(e){}key=null;doLogin('اللينك ده اتستخدم أو خلص. لو انت اللي ضبطت كلمة السر ادخلها هنا.')}}).catch(function(){doSetup('مشكلة في الاتصال.')})},err)}
 function num(n){return Number(n||0).toLocaleString('en-US')}
 function stat(big,lbl,boxes){var c=el('div','card');c.appendChild(el('div','big',num(big)));c.appendChild(el('div','lbl',lbl));if(boxes){var r=el('div','row');boxes.forEach(function(b){var d=el('div');d.appendChild(el('b',null,num(b[0])));d.appendChild(el('span',null,b[1]));r.appendChild(d)});c.appendChild(r)}return c}
 function bars(title,rows,k){var c=el('div','card');c.appendChild(el('h2',null,title));if(!rows.length){c.appendChild(el('div','note','لسه مفيش بيانات'));return c}var mx=Math.max.apply(null,rows.map(function(r){return r[k]}))||1;var w=el('div','bars');rows.forEach(function(r){var b=el('div','bar');b.appendChild(el('em',null,num(r[k])));var i=el('i');i.style.height=Math.max(2,Math.round(r[k]/mx*80))+'px';b.appendChild(i);b.appendChild(el('u',null,r.day.slice(8)+'/'+r.day.slice(5,7)));w.appendChild(b)});c.appendChild(w);return c}
@@ -52,8 +58,8 @@ app.appendChild(c);
 var n=el('div','card note','الأرقام من تطبيق الأندرويد بس. استبعدنا تجارب المتصفح والسكربتات الداخلية. الترجمات فيها تجاربك انت شخصيًا، ومش بتشمل الأوفلاين.');app.appendChild(n);
 var t=new Date(d.generated_at);app.appendChild(el('div','foot','آخر تحديث: '+t.toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})));
 var rb=el('button',null,'تحديث');rb.style.display='block';rb.style.margin='12px auto 0';rb.onclick=load;app.appendChild(rb)}
-function load(){if(!key){ask();return}
-fetch(URL_+'stats_summary',{method:'POST',headers:{apikey:APIKEY,'content-type':'application/json'},body:JSON.stringify({p_key:key})}).then(function(r){return r.json()}).then(function(d){if(!d){try{localStorage.removeItem('lp_stats_key')}catch(e){}key=null;ask('المفتاح مش صح. جرّب تاني.');return}render(d)}).catch(function(){app.textContent='';app.appendChild(el('div','card note','حصلت مشكلة في الاتصال. جرّب تحديث الصفحة.'))})}
+function load(){if(setupTok){doSetup();return}if(!key){doLogin();return}
+rpc('stats_summary',{p_key:key}).then(function(d){if(!d){try{localStorage.removeItem('lp_stats_s')}catch(e){}key=null;doLogin();return}render(d)}).catch(function(){app.textContent='';app.appendChild(el('div','card note','حصلت مشكلة في الاتصال. جرّب تحديث الصفحة.'))})}
 load();
 </script>
 </body>
