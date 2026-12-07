@@ -1,0 +1,67 @@
+name: fix-icons
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/fix-icons.yml']
+permissions:
+  contents: write
+jobs:
+  write:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rewrite icons
+        run: |
+          set -e
+          base64 -d > favicon.ico <<'B64'
+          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
+          YII=
+          B64
+          base64 -d > icon-32.png <<'B64'
+          iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAABnklEQVR4nO2XMU7DQBBF/8zaThwRUoAAUYHEHai4AAUdp6DhCJyDWwASEiegoKVDFBRIQEMk
+          EjnOrncoEgXH9jqJY4nGX5pm1559nrHlP/QdDQQZMRF8VshtpKRtApGyK5aTl10gIoyMxnvcB4EKbxIIttsbCNiDlGKuCJCIRc8P8fjxivOHa3T8FmzmKQkE
+          bQ1uTy9wvHOAgY7BVAy6MsAfiCAyGkxcCDC2ppbyOwEIgCKConwTCJP1ulQIAACSiqK9usQ15moAGoAGoAFoABqASnL+DRcpETsLcTintJio0GFVBugFIUK/
+          BZ+9Un8gmPiLoYmhrc0hVAJgIty/PeOl/4VRokElAATAWIuT/SPsdTahbTJXiZUBBAJFjKunOyRip0eUw1o9ws3ZJQ67W4gTM1exyi3oBm2na84CDFnBJy50
+          UpUBJmZ1sTkT0PRFdQBWBahL/w7gbAGlYh0tyuEEsCKzWFdlOZyDiccKHqu1AZgIHitnFSg7HTMRIjPGZ/Sz1Ge2jASC3bCL0Avyo55rPK9j8p0dMp0ni6r5
+          C6bwnWTU6Wa4AAAAAElFTkSuQmCC
+          B64
+          base64 -d > apple-touch-icon.png <<'B64'
+          iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAADoklEQVR4nO3dv44bVRSA8Xvu2JslC0QoKfjTQEVFnxpR8QZp6fMsvARI1CnyAjSIlgoKOkAp
+          0BLhXcv23DkUiFR8CtHm7njw95Nr33Otz55rF+O43G6K9G/q3APoeBmHkHEIGYeQcQgZh5BxCK16L5AlM3sv8l9FKREx9xSL0T2Os7oaomY5ikAycz+1uadY
+          jL5x1Ijfrp9vDrsaMXMeUabM82H93t17R1Lq8esYR8vp7bO7j7/95uufvn/nzkXLqd9aL1UjNofdw3c/evr54910iOLF5eW6X1ZaZss2Zps5jhJjtnY8x58l
+          6B5HlBIlaomc9c1aS9TiWfTVdI+jlJL/PGY0+wBL5O8cQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELG
+          IWQcQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELG
+          IWQcQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELGIWQcQsYhZBxCxiFkHELG
+          IWQcQsYhZBxCxiFkHELGIWQcQsYhtJp7gNs2ZU6ZMfcYNxelRPTdx2nFUSPeXN9ZTzXKsvOIUg457drYdRsnFEeNuDrsvnv2834aFx1HRIxTu39+8eFbD8ac
+          +u3kVOKYMs+H9Y9/PPv0yZdzz3JTQ9TN7urRxw+/+uyLy931EL0OjqcSx9+ixFld/JaHqFFXq25NvLD4V+pVZcm5R7ipLJklb2EbfpUVMg4h4xAyDiHjEDIO
+          IeMQMg4h4xAyDiHjEDIOIeMQMg4h4xAyDiHjEDIOIeMQMg4h4xAyDiHjEDIOIeMQMg4h4xAyDiHjEDIOIeMQMg4h4xAyDiHjEDIOIeMQMg4h4xAyDiHjEDIO
+          oe63t64RQ9QakUv+o4Kj8uIl7b1Q3ziilO14aPvtn1FbTl3XOh1D1LbfbsdD7zricrvp9NRZcl2HH37/5der56s6/A/uSH8kosQ4tfcv7n1y/4PD1Pr9d0zH
+          OEopWcobw/psGG7jHv+nJKLsW9u2vh8e3S8r1+P+ajSN1y9K9D523MaBtHgUXSa/ygoZh5BxCBmHkHEIGYeQcQj9BfxfrcHYgRZvAAAAAElFTkSuQmCC
+          B64
+          git config user.name 'linguapro-app'
+          git config user.email 'linguapro.support@gmail.com'
+          git add favicon.ico icon-32.png apple-touch-icon.png
+          git commit -m 'Fix favicon L geometry'
+          git push
