@@ -113,6 +113,16 @@
   .pills{display:flex; flex-wrap:wrap; gap:9px; margin:24px 0 0}
   .pill{font-size:13.5px; color:rgba(34,37,92,.78); background:rgba(255,255,255,.7); border:1px solid var(--line); border-radius:999px; padding:7px 14px}
 
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  .dl{margin-top:56px; padding-top:34px; border-top:1px solid var(--line); display:flex; flex-direction:column; align-items:flex-start; gap:14px; scroll-margin-top:20px}
+  .dl h2{font-size:clamp(24px,3.2vw,32px); font-weight:700; margin:0; letter-spacing:-.01em}
+  .dl-sub{margin:0; font-size:15px; line-height:1.8; color:rgba(34,37,92,.74); max-width:48ch}
+  .dl-meta{margin:0; font-size:13px; color:var(--mute)}
+  .dl-btn{display:inline-flex; align-items:center; gap:10px; font-family:inherit; font-size:17px; font-weight:600; color:#fff; background:var(--emerald); border:0; border-radius:14px; padding:15px 24px; text-decoration:none; box-shadow:0 6px 18px rgba(14,154,110,.22); transition:transform .15s ease, box-shadow .15s ease}
+  .dl-btn:hover{transform:translateY(-1px); box-shadow:0 9px 22px rgba(14,154,110,.26)}
+  .dl-btn:active{transform:translateY(0)}
+  .dl-btn svg{width:18px; height:18px}
+  .dl-meta code{font-family:'Manrope',sans-serif; font-size:12.5px; direction:ltr; unicode-bidi:embed; color:rgba(34,37,92,.62)}
   footer{margin-top:64px; border-top:1px solid var(--line); padding:26px 0 44px}
   .foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; font-size:13.5px; color:var(--mute)}
   .foot .lockup svg{width:22px; height:22px}
@@ -186,7 +196,7 @@
       <h1><span data-ar="لغتك،" data-en="Your language,">لغتك،</span> <span class="accent" data-ar="في جيبك" data-en="in your pocket">في جيبك</span></h1>
       <p class="lede" data-ar="مترجم ذكي إنت اللي تختار فيه الأسلوب والنبرة، ويشرحلك كل اختيار ترجمي، وبيفهم لهجتنا المصرية." data-en="A smart translator where you choose the style and the tone, it explains every choice it makes, and it understands Egyptian dialect.">مترجم ذكي إنت اللي تختار فيه الأسلوب والنبرة، ويشرحلك كل اختيار ترجمي، وبيفهم لهجتنا المصرية.</p>
       <div class="cta-row">
-        <a class="btn" id="getBtn" href="https://github.com/linguapro-app/linguapro-app.github.io/releases/download/v1.0.0/LinguaPro-1.0.0.apk" download>
+        <a class="btn" id="getBtn" href="#download">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
           <span data-ar="حمّل نسخة الأندرويد المبكرة" data-en="Download the early Android build">حمّل نسخة الأندرويد المبكرة</span>
         </a>
@@ -298,6 +308,16 @@
     <span class="pill" data-ar="المحفوظات والمراجعة" data-en="Saved words and review">المحفوظات والمراجعة</span>
     <span class="pill" data-ar="ترجمة بدون إنترنت (فصحى)" data-en="Offline translation (standard Arabic)">ترجمة بدون إنترنت (فصحى)</span>
   </div>
+
+  <section class="dl" id="download">
+    <h2 data-ar="حمّل التطبيق" data-en="Download the app">حمّل التطبيق</h2>
+    <p class="dl-sub" data-ar="نسخة أندرويد المبكرة، ملف APK مباشر على الجهاز." data-en="The early Android build, an APK file straight to your device.">نسخة أندرويد المبكرة، ملف APK مباشر على الجهاز.</p>
+    <a class="dl-btn" id="dlBtn" href="https://github.com/linguapro-app/linguapro-app.github.io/releases/download/v1.0.0/LinguaPro-1.0.0.apk" download>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+      <span data-ar="نزّل ملف APK" data-en="Download the APK">نزّل ملف APK</span>
+    </a>
+    <p class="dl-meta" data-ar="الإصدار 1.0.0 · ملف APK" data-en="Version 1.0.0 · APK file">الإصدار 1.0.0 · ملف APK</p>
+  </section>
 </main>
 
 <footer>
