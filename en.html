@@ -6,7 +6,7 @@
 <title>LinguaPro — your language, in your pocket</title>
 <meta name="description" content="A translator that gets what you mean, not just what you typed. Pick the style, see why every word came out that way. Free on Android.">
 <link rel="canonical" href="https://linguapro-app.github.io/en.html">
-<link rel="alternate" hreflang="ar" href="https://linguapro-app.github.io/">
+<link rel="alternate" hreflang="ar-EG" href="https://linguapro-app.github.io/">
 <link rel="alternate" hreflang="en" href="https://linguapro-app.github.io/en.html">
 <link rel="alternate" hreflang="x-default" href="https://linguapro-app.github.io/">
 <meta name="theme-color" content="#EFF7F4">
@@ -16,7 +16,7 @@
 <meta property="og:title" content="LinguaPro — your language, in your pocket">
 <meta property="og:description" content="A translator that gets what you mean, not just what you typed. Pick the style, see why every word came out that way. Free on Android.">
 <meta property="og:url" content="https://linguapro-app.github.io/en.html">
-<meta property="og:image" content="https://linguapro-app.github.io/og.png">
+<meta property="og:image" content="https://linguapro-app.github.io/og-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -122,8 +122,8 @@
   .privacy .who{font-weight:600; color:var(--ink)}
   .privacy .more{display:inline-block; margin-top:14px; font-size:13.5px; font-weight:600; color:var(--emerald); text-decoration:none; border-bottom:1.5px solid rgba(14,154,110,.35)}
   .privacy .more:hover{border-bottom-color:var(--emerald)}
-  .privacy-shot{display:flex; gap:12px; align-items:center; margin-top:16px; padding-top:16px; border-top:1px solid var(--hair)}
-  .privacy-shot img{width:74px; height:auto; border-radius:10px; border:1px solid var(--line); display:block}
+  .privacy-shot{display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:16px; padding-top:16px; border-top:1px solid var(--hair)}
+  .privacy-shot img{width:100%; max-width:300px; height:auto; border-radius:12px; border:1px solid var(--line); display:block}
   .privacy-shot span{font-size:12px; line-height:1.6; color:var(--mute)}
 
   footer{margin-top:64px; border-top:1px solid var(--line); padding:26px 0 44px}
@@ -136,6 +136,7 @@
   .foot-links{display:flex; flex-wrap:wrap; align-items:center; gap:14px}
   .foot-links .sep{color:rgba(34,37,92,.25)}
   .credit{font-size:12.5px; color:rgba(34,37,92,.55); line-height:1.6}
+  .sig{display:block; width:128px; height:auto; margin:4px 0 0; opacity:.92}
 
   @media (max-width:860px){
     .hero{grid-template-columns:1fr; gap:34px; padding-top:22px}
@@ -171,8 +172,8 @@
     <div class="hero-copy">
       <p class="kicker"><i></i>A translator that gets what you mean</p>
       <h1>Your language, <span class="accent">in your pocket</span></h1>
-      <p class="lede">A smart translator where you choose the style and the tone, it explains every choice it makes, and it understands Egyptian dialect.</p>
-      <p class="langs"><b>Four languages:</b> <span class="lg en">Arabic</span><span class="lg en">English</span><span class="lg en">German</span><span class="lg en">Spanish</span> <span>and the source language is detected for you.</span></p>
+      <p class="lede">A translator that understands Egyptian dialect, lets you pick the style and the tone, and explains every choice it makes.</p>
+      <p class="langs"><b>Four languages:</b> <span class="lg en">Arabic</span><span class="lg en">English</span><span class="lg en">German</span><span class="lg en">Spanish</span> <span>The source language is detected for you.</span></p>
       <div class="cta-row">
         <a class="btn" id="getBtn" href="#download">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
@@ -195,57 +196,53 @@
   </section>
 
   <div class="sec-h">
-    <h2>See it running</h2>
+    <h2>See it in action</h2>
     <p>Real screenshots from the app, unedited.</p>
   </div>
 
   <section class="shots">
     <figure class="shot-item">
-      <div class="frame"><img src="shots/1-home.webp" width="600" height="1298" loading="lazy" alt="LinguaPro translate screen: typing text and choosing languages"></div>
+      <div class="frame"><img src="shots/en-1-home.webp" width="560" height="1211" loading="lazy" alt="LinguaPro translate screen: typing text and choosing languages"></div>
       <figcaption><b>The main screen</b>Type or paste your text; it translates on its own a second after you stop typing.</figcaption>
     </figure>
     <figure class="shot-item">
-      <div class="frame"><img src="shots/2-result.webp" width="600" height="1298" loading="lazy" alt="LinguaPro result screen with the explanation panel"></div>
-      <figcaption><b>Result and explanation</b>The translation, plus the expressions, vocabulary, grammar and alternatives behind each choice.</figcaption>
+      <div class="frame"><img src="shots/en-2-result.webp" width="560" height="1211" loading="lazy" alt="LinguaPro result screen with the explanation panel"></div>
+      <figcaption><b>Result and explanation</b>The translation, with the expressions, vocabulary, grammar and alternatives that explain it.</figcaption>
     </figure>
     <figure class="shot-item">
-      <div class="frame"><img src="shots/4-files.webp" width="600" height="1298" loading="lazy" alt="The file translation screen"></div>
+      <div class="frame"><img src="shots/en-4-files.webp" width="560" height="1211" loading="lazy" alt="The file translation screen"></div>
       <figcaption><b>Translate a file</b>PDF, Word, txt or a photo from your gallery, up to 10 MB.</figcaption>
     </figure>
     <figure class="shot-item">
-      <div class="frame"><img src="shots/5-saved.webp" width="600" height="1298" loading="lazy" alt="The saved words screen before signing in"></div>
-      <figcaption><b>Saved words and history</b>Sign in to keep them and sync them across your devices.</figcaption>
-    </figure>
-    <figure class="shot-item">
-      <div class="frame"><img src="shots/6-settings.webp" width="600" height="1298" loading="lazy" alt="The settings screen in LinguaPro"></div>
+      <div class="frame"><img src="shots/en-6-settings.webp" width="560" height="1085" loading="lazy" alt="The settings screen in LinguaPro"></div>
       <figcaption><b>Settings</b>Language, support, privacy and data use.</figcaption>
     </figure>
   </section>
 
   <div class="sec-h">
     <h2>Before you download</h2>
-    <p>The details that matter, as they are.</p>
+    <p>Plain facts, checked against the app.</p>
   </div>
 
   <section class="facts">
     <article class="fact">
       <h3>There is no translate button</h3>
-      <p>You type, and it translates a second after you stop. The only buttons on that screen are "Retry" and "Save translation".</p>
+      <p>You type, and it translates a second after you stop. The only buttons on that screen are "Retry" and "Save translation". Up to 5,000 characters at a time.</p>
     </article>
     <article class="fact">
       <h3>Seven styles, three modes</h3>
-      <p>Seven styles, including everyday, legal and academic, and others besides. And the mode: accurate, literal, professional. The style changes how the translation reads; the mode sets how it is done.</p>
+      <p>Seven styles, including everyday, legal and academic. The three modes are accurate, literal and professional. The style changes how the translation reads; the mode sets how closely it follows the source.</p>
     </article>
     <article class="fact">
       <h3>Files</h3>
-      <p>PDF, Word, txt or a photo from your phone gallery, up to 10 MB. No camera capture inside the app and no hand-off from other apps. Translating files needs an account.</p>
+      <p>PDF, Word, txt or a photo from your phone gallery, up to 10 MB. No camera capture inside the app and no share sheet. Translating files needs an account.</p>
     </article>
     <article class="fact">
       <h3>Offline</h3>
-      <p>With no connection it only covers the draft on your phone, and only if the offline packs are downloaded. The explanation, files and word details need a connection.</p>
+      <p>Offline it only covers the draft on your phone, and only if the offline packs are downloaded. Explanations, files and word details need a connection.</p>
     </article>
     <article class="fact wide">
-      <h3>One account for everything saved</h3>
+      <h3>One account for everything you save</h3>
       <p>Saved words and translation history need sign-in, so they stay with you on any device. Translation itself works without an account.</p>
     </article>
   </section>
@@ -259,7 +256,7 @@
         <span>Download the APK</span>
       </a>
       <ul class="dl-facts">
-        <li>Free, no trial.</li>
+        <li>The app is free, with no paid version.</li>
         <li>About 23 MB (24,210,993 bytes).</li>
         <li>Android 7.0 or newer.</li>
         <li>It installs from outside the store, so Play Protect may warn you during install. Choose "Install anyway" if you trust the file.</li>
@@ -269,11 +266,12 @@
 
     <aside class="privacy">
       <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.4 3 7.7 7 9 4-1.3 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Privacy, before you download</h3>
-      <p><span class="who">Files:</span> when you translate a file (PDF, image, text or Word), its content is sent to Google Gemini to be read and translated. On the free tier Google may use it to improve its products, so don't put sensitive documents through it. We do not keep the file itself on our servers; we only keep the translations you choose to save.</p>
-      <p><span class="who">Online translation</span> sends your text to Google Gemini, an external service, to translate it. Google's terms do not allow anyone under 18 to use that service, and the app asks you to agree to both conditions before you start.</p>
+      <p><span class="who">Files:</span> when you translate a file (PDF, image, text or Word), its content is sent to Google Gemini to be read and translated. We use Google's free API tier, and on that tier Google may use the content to improve its products, so don't put sensitive documents through it. We do not keep the file itself on our servers; we only keep the translations you choose to save.</p>
+      <p><span class="who">Online translation</span> sends your text to Google Gemini, an external service, to translate it. Before you start, the app asks you to agree to two specific things: that your text is sent to Google Gemini, and that you are 18 or older, because Google's terms do not allow anyone under 18 to use that service.</p>
+      <p><span class="who">The app itself</span> is free in full, with no paid version and no subscription. The "free tier" above is Google's plan that we use, not a plan inside the app.</p>
       <a class="more" href="privacy.html">Read the full privacy policy</a>
       <div class="privacy-shot">
-        <img src="shots/7-consent.webp" width="320" height="692" loading="lazy" alt="The consent screen inside the app">
+        <img src="shots/en-7-consent.webp" width="420" height="351" loading="lazy" alt="The consent screen inside the app">
         <span>The consent screen the app shows before the first online translation.</span>
       </div>
     </aside>
@@ -288,6 +286,7 @@
         <span class="wordmark">Lingua<span>Pro</span></span>
       </a>
       <span>Android app · made in Egypt</span>
+      <img class="sig" src="sig-en.png" width="650" height="140" alt="Mohamed Refaat signature" loading="lazy">
       <span class="credit">Developed by Mohamed Refaat</span>
     </div>
     <div class="foot-links">

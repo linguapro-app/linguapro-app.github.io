@@ -6,7 +6,7 @@
 <title>LinguaPro — لغتك، في جيبك</title>
 <meta name="description" content="مترجم بيفهم اللي بتقصده مش بس اللي كتبته. اختار الأسلوب، واعرف ليه كل كلمة اتترجمت كده. مجاني على أندرويد.">
 <link rel="canonical" href="https://linguapro-app.github.io/">
-<link rel="alternate" hreflang="ar" href="https://linguapro-app.github.io/">
+<link rel="alternate" hreflang="ar-EG" href="https://linguapro-app.github.io/">
 <link rel="alternate" hreflang="en" href="https://linguapro-app.github.io/en.html">
 <link rel="alternate" hreflang="x-default" href="https://linguapro-app.github.io/">
 <meta name="theme-color" content="#EFF7F4">
@@ -122,8 +122,8 @@
   .privacy .who{font-weight:600; color:var(--ink)}
   .privacy .more{display:inline-block; margin-top:14px; font-size:13.5px; font-weight:600; color:var(--emerald); text-decoration:none; border-bottom:1.5px solid rgba(14,154,110,.35)}
   .privacy .more:hover{border-bottom-color:var(--emerald)}
-  .privacy-shot{display:flex; gap:12px; align-items:center; margin-top:16px; padding-top:16px; border-top:1px solid var(--hair)}
-  .privacy-shot img{width:74px; height:auto; border-radius:10px; border:1px solid var(--line); display:block}
+  .privacy-shot{display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:16px; padding-top:16px; border-top:1px solid var(--hair)}
+  .privacy-shot img{width:100%; max-width:300px; height:auto; border-radius:12px; border:1px solid var(--line); display:block}
   .privacy-shot span{font-size:12px; line-height:1.6; color:var(--mute)}
 
   footer{margin-top:64px; border-top:1px solid var(--line); padding:26px 0 44px}
@@ -136,6 +136,7 @@
   .foot-links{display:flex; flex-wrap:wrap; align-items:center; gap:14px}
   .foot-links .sep{color:rgba(34,37,92,.25)}
   .credit{font-size:12.5px; color:rgba(34,37,92,.55); line-height:1.6}
+  .sig{display:block; width:128px; height:auto; margin:4px 0 0; opacity:.92}
 
   @media (max-width:860px){
     .hero{grid-template-columns:1fr; gap:34px; padding-top:22px}
@@ -218,7 +219,7 @@
       <figcaption><b>المحفوظات والسجل</b>عشان تتحفظ وتتزامن على كل أجهزتك، محتاج تسجيل دخول.</figcaption>
     </figure>
     <figure class="shot-item">
-      <div class="frame"><img src="shots/6-settings.webp" width="600" height="1298" loading="lazy" alt="شاشة الإعدادات في LinguaPro"></div>
+      <div class="frame"><img src="shots/6-settings.webp" width="560" height="1171" loading="lazy" alt="شاشة الإعدادات في LinguaPro"></div>
       <figcaption><b>الإعدادات</b>اللغة، الدعم، والخصوصية واستخدام البيانات.</figcaption>
     </figure>
   </section>
@@ -231,7 +232,7 @@
   <section class="facts">
     <article class="fact">
       <h3>مفيش زرار «ترجم»</h3>
-      <p>بتكتب، والتطبيق بيترجم لوحده بعد ثانية من ما تسكت. الأزرار اللي هتشوفها في الشاشة: «أعد المحاولة» و«حفظ الترجمة».</p>
+      <p>بتكتب، والتطبيق بيترجم لوحده بعد ثانية من ما تسكت. الأزرار اللي هتشوفها في الشاشة: «أعد المحاولة» و«حفظ الترجمة». أقصى طول للنص 5000 حرف في المرة الواحدة.</p>
     </article>
     <article class="fact">
       <h3>سبعة أساليب وتلات أوضاع</h3>
@@ -260,7 +261,7 @@
         <span>نزّل ملف APK</span>
       </a>
       <ul class="dl-facts">
-        <li>مجاني بالكامل.</li>
+        <li>التطبيق مجاني بالكامل، ومفيش نسخة مدفوعة.</li>
         <li>حجم الملف 23 ميجا تقريبًا (24,210,993 بايت).</li>
         <li>أندرويد 7.0 أو أحدث.</li>
         <li>التثبيت من بره المتجر، فممكن يظهر تحذير Play Protect وقت التثبيت. اختار «تثبيت على أي حال» لو واثق في الملف.</li>
@@ -270,11 +271,12 @@
 
     <aside class="privacy">
       <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.4 3 7.7 7 9 4-1.3 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>الخصوصية قبل ما تنزّل</h3>
-      <p><span class="who">الملفات:</span> لما تترجم ملف (PDF أو صورة أو نص أو Word) محتواه يتبعت لـ Google Gemini عشان يتقرا ويتترجم. في النسخة المجانية ممكن جوجل تستخدمه لتحسين منتجاتها، فماتفرضش مستندات حساسة. إحنا مانحتفظش بالملف بنصه على سيرفراتنا. بنحفظ بس الترجمات اللي تختار تحفظها.</p>
-      <p><span class="who">الترجمة أونلاين</span> بتبعت نصك لـ Google Gemini، وهي خدمة خارجية، عشان تترجمه. شروط جوجل ماتسمحش إن حد تحت 18 سنة يستخدم الخدمة دي، والتطبيق بيطلب منك توافق على الشرطين دول قبل ما تبدأ.</p>
+      <p><span class="who">الملفات:</span> لما تترجم ملف (PDF أو صورة أو نص أو Word) محتواه يتبعت لـ Google Gemini عشان يتقرا ويتترجم. إحنا بنستخدم الخطة المجانية من واجهة جوجل (Google's free tier)، وعلى الخطة دي جوجل ممكن تستخدم المحتوى لتحسين منتجاتها، فماتفرضش مستندات حساسة. إحنا مانحتفظش بالملف بنصه على سيرفراتنا، وبنحفظ بس الترجمات اللي تختار تحفظها.</p>
+      <p><span class="who">الترجمة أونلاين</span> بتبعت نصك لـ Google Gemini، وهي خدمة خارجية، عشان تترجمه. قبل ما تبدأ التطبيق بيطلب منك توافق على شرطين واضحين: إن نصك بيتبعت لـ Google Gemini، وإنك 18 سنة أو أكبر، لأن شروط جوجل ماتسمحش إن حد تحت 18 سنة يستخدم الخدمة دي.</p>
+      <p><span class="who">التطبيق نفسه</span> مجاني بالكامل، ومفيش نسخة مدفوعة ولا اشتراك. «الخطة المجانية» اللي فوق هي خطة جوجل اللي إحنا بنستخدمها، مش خطة في التطبيق.</p>
       <a class="more" href="privacy.html">سياسة الخصوصية كاملة</a>
       <div class="privacy-shot">
-        <img src="shots/7-consent.webp" width="320" height="692" loading="lazy" alt="شاشة الموافقة في التطبيق">
+        <img src="shots/7-consent.webp" width="420" height="320" loading="lazy" alt="شاشة الموافقة في التطبيق">
         <span>شاشة الموافقة اللي بتظهر في التطبيق قبل أول ترجمة أونلاين.</span>
       </div>
     </aside>
@@ -289,6 +291,7 @@
         <span class="wordmark">Lingua<span>Pro</span></span>
       </a>
       <span>تطبيق أندرويد · صنع في مصر</span>
+      <img class="sig" src="sig-ar.png" width="366" height="105" alt="توقيع محمد رفعت" loading="lazy">
       <span class="credit">تطوير محمد رفعت</span>
     </div>
     <div class="foot-links">
