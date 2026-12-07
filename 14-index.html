@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LinguaPro — لغتك، في جيبك</title>
+<meta name="description" content="مترجم بيفهم اللي بتقصده مش بس اللي كتبته. اختار الأسلوب، واعرف ليه كل كلمة اتترجمت كده. مجاني على أندرويد.">
+<link rel="canonical" href="https://linguapro-app.github.io/">
+<link rel="alternate" hreflang="ar" href="https://linguapro-app.github.io/">
+<link rel="alternate" hreflang="en" href="https://linguapro-app.github.io/en.html">
+<link rel="alternate" hreflang="x-default" href="https://linguapro-app.github.io/">
+<meta name="theme-color" content="#EFF7F4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LinguaPro">
+<meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="LinguaPro — لغتك، في جيبك">
+<meta property="og:description" content="مترجم بيفهم اللي بتقصده مش بس اللي كتبته. اختار الأسلوب، واعرف ليه كل كلمة اتترجمت كده. مجاني على أندرويد.">
+<meta property="og:url" content="https://linguapro-app.github.io/">
+<meta property="og:image" content="https://linguapro-app.github.io/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --mint:#EFF7F4; --emerald:#0E9A6E; --ink:#22255C; --soft:#CFF2E2;
+    --card:#ffffff; --mute:rgba(34,37,92,.60); --line:rgba(34,37,92,.10);
+    --hair:rgba(34,37,92,.07); --surface:#F5F7F6;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{
+    margin:0; background:var(--mint); color:var(--ink);
+    font-family:'IBM Plex Sans Arabic','Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;
+    font-size:17px; line-height:1.8; -webkit-font-smoothing:antialiased;
+  }
+  body.en{font-family:'Manrope','IBM Plex Sans Arabic',system-ui,sans-serif}
+  a{color:inherit}
+  .wrap{max-width:1120px; margin:0 auto; padding:0 24px}
+
+  .nav{display:flex; align-items:center; justify-content:space-between; gap:16px; padding-top:22px; padding-bottom:22px}
+  .lockup{display:flex; align-items:center; gap:10px; text-decoration:none}
+  .lockup svg{width:30px; height:30px; display:block}
+  .wordmark{font-family:'Manrope',sans-serif; font-weight:800; font-size:21px; letter-spacing:-.02em; color:var(--ink)}
+  .wordmark span{color:var(--emerald)}
+  .nav-right{display:flex; align-items:center; gap:10px}
+  .badge{font-size:12.5px; color:var(--mute); border:1px solid var(--line); border-radius:999px; padding:5px 12px; white-space:nowrap; background:rgba(255,255,255,.55)}
+  .langlink{font-family:'Manrope',sans-serif; font-size:13px; font-weight:700; color:var(--ink); text-decoration:none; border:1px solid var(--line); border-radius:999px; padding:6px 13px}
+  .langlink:hover{border-color:rgba(34,37,92,.25)}
+
+  .hero{display:grid; grid-template-columns:1.06fr .94fr; gap:56px; align-items:center; padding:38px 0 26px}
+  .kicker{display:inline-flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600; letter-spacing:.02em; color:var(--emerald); margin:0 0 18px}
+  .kicker i{width:6px; height:6px; border-radius:50%; background:var(--emerald); display:block}
+  h1{font-size:clamp(40px,6.4vw,72px); line-height:1.16; font-weight:700; letter-spacing:-.015em; margin:0 0 20px}
+  h1 .accent{color:var(--emerald)}
+  .lede{font-size:clamp(17px,2.1vw,20px); line-height:1.85; color:rgba(34,37,92,.78); margin:0 0 20px; max-width:31ch}
+  .langs{display:flex; flex-wrap:wrap; align-items:center; gap:7px; margin:0 0 26px; font-size:13.5px; color:rgba(34,37,92,.72)}
+  .langs b{font-weight:600; color:var(--ink)}
+  .langs .lg{background:rgba(255,255,255,.7); border:1px solid var(--line); border-radius:999px; padding:3px 11px; font-size:13px; color:rgba(34,37,92,.82)}
+  .langs .lg.en{font-family:'Manrope',sans-serif; direction:ltr}
+  .cta-row{display:flex; flex-wrap:wrap; align-items:center; gap:14px 18px}
+  .btn{
+    display:inline-flex; align-items:center; gap:9px; font-family:inherit; font-size:17px; font-weight:600;
+    color:#fff; background:var(--emerald); border:0; border-radius:14px; padding:15px 24px; cursor:pointer;
+    box-shadow:0 6px 18px rgba(14,154,110,.22); transition:transform .15s ease, box-shadow .15s ease;
+  }
+  a.btn{text-decoration:none}
+  .btn:hover{transform:translateY(-1px); box-shadow:0 9px 22px rgba(14,154,110,.26)}
+  .btn:active{transform:translateY(0)}
+  .btn svg{width:18px; height:18px}
+  .cta-note{font-size:13.5px; color:var(--mute); line-height:1.6; max-width:22ch}
+
+  .stage{position:relative; display:flex; justify-content:center; padding:10px 0}
+  .stage::before{content:""; position:absolute; inset:auto 0 0 0; height:78%; background:radial-gradient(60% 60% at 50% 50%, rgba(14,154,110,.13), rgba(14,154,110,0) 70%); border-radius:50%; z-index:0}
+  .phone{position:relative; z-index:1; width:318px; max-width:100%; background:var(--ink); border-radius:42px; padding:9px; box-shadow:0 28px 60px rgba(34,37,92,.22)}
+  .screen{background:#fff; border-radius:34px; overflow:hidden}
+  .screen video{display:block; width:100%; height:auto}
+  .notch{width:76px; height:5px; border-radius:99px; background:rgba(255,255,255,.22); margin:0 auto 10px}
+
+  .sec-h{display:flex; align-items:baseline; justify-content:space-between; gap:20px; flex-wrap:wrap; margin:56px 0 22px; padding-top:34px; border-top:1px solid var(--line)}
+  .sec-h h2{font-size:clamp(24px,3.2vw,32px); font-weight:700; margin:0; letter-spacing:-.01em}
+  .sec-h p{margin:0; font-size:14.5px; color:var(--mute)}
+
+  .shots{display:grid; grid-template-columns:repeat(3,1fr); gap:26px 22px}
+  .shot-item{margin:0; display:flex; flex-direction:column; align-items:center; gap:12px}
+  .frame{background:var(--ink); border-radius:28px; padding:7px; box-shadow:0 16px 36px rgba(34,37,92,.16); width:100%; max-width:258px}
+  .frame img{display:block; width:100%; height:auto; border-radius:22px}
+  .shot-item figcaption{font-size:13.5px; line-height:1.75; color:rgba(34,37,92,.74); text-align:center; max-width:30ch; margin:0}
+  .shot-item figcaption b{display:block; font-weight:700; color:var(--ink); font-size:14.5px; margin-bottom:2px}
+
+  .facts{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .fact{background:var(--card); border:1px solid var(--hair); border-radius:18px; padding:22px 24px 20px; box-shadow:0 1px 0 rgba(34,37,92,.03)}
+  .fact h3{font-size:17px; font-weight:700; margin:0 0 7px}
+  .fact p{margin:0; font-size:15px; line-height:1.8; color:rgba(34,37,92,.74)}
+  .fact.wide{grid-column:1/-1}
+
+  .dlwrap{display:grid; grid-template-columns:1fr 1fr; gap:26px; align-items:start; margin-top:56px; padding-top:38px; border-top:1px solid var(--line); scroll-margin-top:20px}
+  .dl{display:flex; flex-direction:column; align-items:flex-start; gap:14px; text-align:start}
+  .dl h2{font-size:clamp(24px,3.2vw,32px); font-weight:700; margin:0; letter-spacing:-.01em}
+  .dl-sub{margin:0; font-size:15px; line-height:1.8; color:rgba(34,37,92,.74)}
+  .dl-btn{display:inline-flex; align-items:center; gap:10px; font-family:inherit; font-size:17px; font-weight:600; color:#fff; background:var(--emerald); border:0; border-radius:14px; padding:15px 24px; text-decoration:none; box-shadow:0 6px 18px rgba(14,154,110,.22); transition:transform .15s ease, box-shadow .15s ease}
+  .dl-btn:hover{transform:translateY(-1px); box-shadow:0 9px 22px rgba(14,154,110,.26)}
+  .dl-btn:active{transform:translateY(0)}
+  .dl-btn svg{width:18px; height:18px}
+  .dl-facts{list-style:none; margin:2px 0 0; padding:0; display:grid; gap:8px; font-size:14.5px; color:rgba(34,37,92,.78)}
+  .dl-facts li{display:flex; gap:9px; align-items:flex-start; line-height:1.65}
+  .dl-facts li::before{content:""; flex:0 0 auto; width:6px; height:6px; border-radius:50%; background:var(--emerald); margin-top:9px}
+  .dl-note{font-size:13px; line-height:1.7; color:var(--mute); margin:0}
+
+  .privacy{background:var(--card); border:1px solid var(--line); border-radius:20px; padding:24px; box-shadow:0 10px 30px rgba(34,37,92,.06)}
+  .privacy h3{font-size:17px; font-weight:700; margin:0 0 12px; display:flex; align-items:center; gap:9px}
+  .privacy h3 svg{width:18px; height:18px; stroke:var(--emerald); fill:none; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+  .privacy p{margin:0 0 12px; font-size:13.5px; line-height:1.85; color:rgba(34,37,92,.76)}
+  .privacy p:last-of-type{margin-bottom:0}
+  .privacy .who{font-weight:600; color:var(--ink)}
+  .privacy .more{display:inline-block; margin-top:14px; font-size:13.5px; font-weight:600; color:var(--emerald); text-decoration:none; border-bottom:1.5px solid rgba(14,154,110,.35)}
+  .privacy .more:hover{border-bottom-color:var(--emerald)}
+  .privacy-shot{display:flex; gap:12px; align-items:center; margin-top:16px; padding-top:16px; border-top:1px solid var(--hair)}
+  .privacy-shot img{width:74px; height:auto; border-radius:10px; border:1px solid var(--line); display:block}
+  .privacy-shot span{font-size:12px; line-height:1.6; color:var(--mute)}
+
+  footer{margin-top:64px; border-top:1px solid var(--line); padding:26px 0 44px}
+  .foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; font-size:13.5px; color:var(--mute)}
+  .foot .lockup svg{width:22px; height:22px}
+  .foot .wordmark{font-size:16px}
+  .foot a{text-decoration:none; color:var(--emerald); font-weight:600}
+  .foot a:hover{text-decoration:underline}
+  .foot-brand{display:flex; flex-direction:column; gap:10px; align-items:flex-start}
+  .foot-links{display:flex; flex-wrap:wrap; align-items:center; gap:14px}
+  .foot-links .sep{color:rgba(34,37,92,.25)}
+
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr; gap:34px; padding-top:22px}
+    .stage{order:2; padding:0}
+    .shots{grid-template-columns:repeat(2,1fr); gap:22px 14px}
+    .frame{border-radius:22px; padding:5px}
+    .frame img{border-radius:17px}
+    .shot-item figcaption{font-size:12.5px}
+    .shot-item figcaption b{font-size:13.5px}
+    .facts{grid-template-columns:1fr}
+    .dlwrap{grid-template-columns:1fr; gap:22px}
+    .cta-note{max-width:none}
+    .sec-h{margin-top:40px}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script data-goatcounter="https://linguapro.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<header class="wrap nav">
+  <a class="lockup" href="#" aria-label="LinguaPro">
+    <svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="325" y="255" width="154" height="514" fill="#0E9A6E"/><rect x="325" y="615" width="374" height="154" fill="#0E9A6E"/></svg>
+    <span class="wordmark">Lingua<span>Pro</span></span>
+  </a>
+  <div class="nav-right">
+    <span class="badge">أندرويد · نسخة أولى</span>
+    <a class="langlink" href="en.html" hreflang="en" lang="en">EN</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-copy">
+      <p class="kicker"><i></i>مترجم عربي بيفهم اللي بتقصده</p>
+      <h1>لغتك، <span class="accent">في جيبك</span></h1>
+      <p class="lede">مترجم ذكي إنت اللي تختار فيه الأسلوب والنبرة، ويشرحلك كل اختيار ترجمي، وبيفهم لهجتنا المصرية.</p>
+      <p class="langs"><b>أربع لغات:</b> <span class="lg">العربية</span><span class="lg en">English</span><span class="lg en">Deutsch</span><span class="lg en">Español</span> <span>ولغة النص بتتكشف لوحدها.</span></p>
+      <div class="cta-row">
+        <a class="btn" id="getBtn" href="#download">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+          <span>حمّل نسخة الأندرويد</span>
+        </a>
+        <span class="cta-note">مجاني. نسخة أولى لأندرويد، مش على المتجر لسه.</span>
+      </div>
+    </div>
+
+    <div class="stage">
+      <div class="phone" aria-hidden="true">
+        <div class="notch"></div>
+        <div class="screen">
+          <video id="demo" poster="demo-poster.png" muted loop playsinline preload="none" width="600" height="846" aria-label="LinguaPro app demo">
+            <source src="demo.mp4" type="video/mp4">
+          </video>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sec-h">
+    <h2>شوفه وهو شغال</h2>
+    <p>سكرين شوتس حقيقية من التطبيق، من غير تعديل.</p>
+  </div>
+
+  <section class="shots">
+    <figure class="shot-item">
+      <div class="frame"><img src="shots/1-home.webp" width="600" height="1298" loading="lazy" alt="شاشة الترجمة في LinguaPro: كتابة النص واختيار اللغة"></div>
+      <figcaption><b>الشاشة الرئيسية</b>تكتب أو تلصق النص، والتطبيق يترجم لوحده بعد ثانية من ما تسكت.</figcaption>
+    </figure>
+    <figure class="shot-item">
+      <div class="frame"><img src="shots/2-result.webp" width="600" height="1298" loading="lazy" alt="شاشة النتيجة: الترجمة والشرح والتحليل"></div>
+      <figcaption><b>النتيجة والشرح</b>الترجمة، ومعاها التعابير والمفردات والنحو وبدائل لكل كلمة.</figcaption>
+    </figure>
+    <figure class="shot-item">
+      <div class="frame"><img src="shots/3-style.webp" width="600" height="1298" loading="lazy" alt="قايمة الأساليب في التطبيق"></div>
+      <figcaption><b>الأسلوب والوضع</b>سبعة أساليب، وتلات أوضاع: دقيق، حرفي، احترافي.</figcaption>
+    </figure>
+    <figure class="shot-item">
+      <div class="frame"><img src="shots/4-files.webp" width="600" height="1298" loading="lazy" alt="شاشة ترجمة الملفات"></div>
+      <figcaption><b>ترجمة ملف</b>PDF أو Word أو txt أو صورة من المعرض، لحد 10 ميجا.</figcaption>
+    </figure>
+    <figure class="shot-item">
+      <div class="frame"><img src="shots/5-saved.webp" width="600" height="1298" loading="lazy" alt="شاشة المحفوظات قبل تسجيل الدخول"></div>
+      <figcaption><b>المحفوظات والسجل</b>عشان تتحفظ وتتزامن على كل أجهزتك، محتاج تسجيل دخول.</figcaption>
+    </figure>
+    <figure class="shot-item">
+      <div class="frame"><img src="shots/6-settings.webp" width="600" height="1298" loading="lazy" alt="شاشة الإعدادات في LinguaPro"></div>
+      <figcaption><b>الإعدادات</b>اللغة، الدعم، والخصوصية واستخدام البيانات.</figcaption>
+    </figure>
+  </section>
+
+  <div class="sec-h">
+    <h2>قبل ما تنزّل</h2>
+    <p>الحاجات اللي بتفرق، مكتوبة زي ما هي.</p>
+  </div>
+
+  <section class="facts">
+    <article class="fact">
+      <h3>مفيش زرار «ترجم»</h3>
+      <p>بتكتب، والتطبيق بيترجم لوحده بعد ثانية من ما تسكت. الأزرار اللي هتشوفها في الشاشة: «أعد المحاولة» و«حفظ الترجمة».</p>
+    </article>
+    <article class="fact">
+      <h3>سبعة أساليب وتلات أوضاع</h3>
+      <p>يومي طبيعي، طبي، قانوني، أكاديمي، تقني، صحفي، أدبي. والوضع: دقيق، حرفي، احترافي. الأسلوب هو اللي بيغيّر شكل الترجمة، والوضع هو اللي بيحدد دقتها.</p>
+    </article>
+    <article class="fact">
+      <h3>الملفات</h3>
+      <p>PDF أو Word أو txt أو صورة من معرض الموبايل، لحد 10 ميجا. مفيش تصوير بالكاميرا من جوه التطبيق، ومفيش مشاركة من تطبيق تاني. وترجمة الملفات محتاجة تسجيل دخول.</p>
+    </article>
+    <article class="fact">
+      <h3>بدون نت</h3>
+      <p>من غير نت بيشتغل بس المسودة اللي على الموبايل، وبس لو حزم الأوفلاين متحمّلة. التفاصيل والملفات وشرح الكلمات محتاجين نت.</p>
+    </article>
+    <article class="fact wide">
+      <h3>حساب واحد لكل حاجة محفوظة</h3>
+      <p>الكلمات المحفوظة وسجل الترجمات محتاجين تسجيل دخول، عشان يفضلوا معاك على أي جهاز. الترجمة نفسها بتشتغل من غير حساب.</p>
+    </article>
+  </section>
+
+  <section class="dlwrap" id="download">
+    <div class="dl">
+      <h2>حمّل التطبيق</h2>
+      <p class="dl-sub">ملف APK مباشر على جهازك. مش على Google Play، ومفيش نسخة للآيفون.</p>
+      <a class="dl-btn" id="dlBtn" href="https://github.com/linguapro-app/linguapro-app.github.io/releases/download/v1.0.0/LinguaPro-1.0.0.apk" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
+        <span>نزّل ملف APK</span>
+      </a>
+      <ul class="dl-facts">
+        <li>مجاني بالكامل.</li>
+        <li>حجم الملف 23 ميجا تقريبًا (24,210,993 بايت).</li>
+        <li>أندرويد 7.0 أو أحدث.</li>
+        <li>التثبيت من بره المتجر، فممكن يظهر تحذير Play Protect وقت التثبيت. اختار «تثبيت على أي حال» لو واثق في الملف.</li>
+      </ul>
+      <p class="dl-note">لو التحميل مفتحش، جرّب من متصفح تاني على الموبايل، ومتفتحوش من جوه تطبيق تاني.</p>
+    </div>
+
+    <aside class="privacy">
+      <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.4 3 7.7 7 9 4-1.3 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>الخصوصية قبل ما تنزّل</h3>
+      <p><span class="who">الملفات:</span> لما تترجم ملف (PDF أو صورة أو نص أو Word) محتواه يتبعت لـ Google Gemini عشان يتقرا ويتترجم. في النسخة المجانية ممكن جوجل تستخدمه لتحسين منتجاتها، فماتفرضش مستندات حساسة. إحنا مانحتفظش بالملف بنصه على سيرفراتنا. بنحفظ بس الترجمات اللي تختار تحفظها.</p>
+      <p><span class="who">الترجمة أونلاين</span> بتبعت نصك لـ Google Gemini، وهي خدمة خارجية، عشان تترجمه. شروط جوجل ماتسمحش إن حد تحت 18 سنة يستخدم الخدمة دي، والتطبيق بيطلب منك توافق على الشرطين دول قبل ما تبدأ.</p>
+      <a class="more" href="privacy.html">سياسة الخصوصية كاملة</a>
+      <div class="privacy-shot">
+        <img src="shots/7-consent.webp" width="320" height="692" loading="lazy" alt="شاشة الموافقة في التطبيق">
+        <span>شاشة الموافقة اللي بتظهر في التطبيق قبل أول ترجمة أونلاين.</span>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div class="foot-brand">
+      <a class="lockup" href="#">
+        <svg viewBox="0 0 1024 1024" aria-hidden="true"><rect x="325" y="255" width="154" height="514" fill="#0E9A6E"/><rect x="325" y="615" width="374" height="154" fill="#0E9A6E"/></svg>
+        <span class="wordmark">Lingua<span>Pro</span></span>
+      </a>
+      <span>تطبيق أندرويد · صنع في مصر</span>
+    </div>
+    <div class="foot-links">
+      <a href="mailto:linguapro.support@gmail.com">linguapro.support@gmail.com</a>
+      <span class="sep">·</span>
+      <a href="privacy.html">سياسة الخصوصية</a>
+      <span class="sep">·</span>
+      <a href="en.html" hreflang="en" lang="en">English</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var dv=document.getElementById('demo');
+  if(dv && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+    dv.preload='metadata';
+    if('IntersectionObserver' in window){
+      new IntersectionObserver(function(es){es.forEach(function(e){
+        if(e.isIntersecting){ dv.play().catch(function(){}); } else { dv.pause(); }
+      });},{threshold:0.2}).observe(dv);
+    } else { dv.play().catch(function(){}); }
+  }
+})();
+</script>
+</body>
+</html>
