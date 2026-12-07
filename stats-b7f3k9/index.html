@@ -40,15 +40,16 @@ function stat(big,lbl,boxes){var c=el('div','card');c.appendChild(el('div','big'
 function bars(title,rows,k){var c=el('div','card');c.appendChild(el('h2',null,title));if(!rows.length){c.appendChild(el('div','note','لسه مفيش بيانات'));return c}var mx=Math.max.apply(null,rows.map(function(r){return r[k]}))||1;var w=el('div','bars');rows.forEach(function(r){var b=el('div','bar');b.appendChild(el('em',null,num(r[k])));var i=el('i');i.style.height=Math.max(2,Math.round(r[k]/mx*80))+'px';b.appendChild(i);b.appendChild(el('u',null,r.day.slice(8)+'/'+r.day.slice(5,7)));w.appendChild(b)});c.appendChild(w);return c}
 var NAMES={translate:'الترجمة',files:'الملفات',saved:'المحفوظات',flashcards:'الفلاش كارد',games:'الألعاب',friends:'الأصدقاء',settings:'الإعدادات',tests:'اختبارات المستوى',details:'التفاصيل'};
 function render(d){app.textContent='';
-app.appendChild(stat(d.users_total,'إجمالي المستخدمين',[[d.users_guest,'ضيوف (من غير حساب)'],[d.users_registered,'عندهم حساب'],[d.new_24h,'جدد آخر ٢٤ ساعة']]));
-app.appendChild(stat(d.translations_total,'ترجمة اتعملت أونلاين (الإجمالي)',[[d.files_total,'ترجمات ملفات'],[d.saved_words,'كلمات محفوظة'],[d.saved_translations,'ترجمات محفوظة']]));
+if(d.devices_total>0){app.appendChild(stat(d.devices_total,'أجهزة فتحت التطبيق (جهاز = تثبيت واحد)',[[d.devices_active_7d,'فتحوه آخر ٧ أيام'],[d.devices_new_24h,'جدد آخر ٢٤ ساعة']]))}
+else{var dc=el('div','card');dc.appendChild(el('div','big','—'));dc.appendChild(el('div','lbl','عدد الأجهزة'));dc.appendChild(el('div','note','لسه مش بنعدّه. الرقم القديم كان بيعدّ حسابات اختبار وجلسات مش ناس، فشلناه. هيظهر هنا أول ما التحديث اللي بيسجّل كل جهاز مرة واحدة يوصل للتليفونات.'));app.appendChild(dc)}
+app.appendChild(stat(d.translations_total,'ترجمة أونلاين من تطبيق الأندرويد',[[d.files_total,'ترجمات ملفات'],[d.saved_words,'كلمات محفوظة'],[d.saved_translations,'ترجمات محفوظة']]));
 app.appendChild(bars('ترجمات كل يوم',d.translations_by_day,'n'));
-app.appendChild(bars('مستخدمين جداد كل يوم',d.signups_by_day,'n'));
+if(d.devices_by_day.length)app.appendChild(bars('أجهزة جديدة كل يوم',d.devices_by_day,'n'));
 var c=el('div','card');c.appendChild(el('h2',null,'الشاشات الأكتر استخدامًا (آخر ٧ أيام)'));
 if(!d.screens_7d.length){c.appendChild(el('div','note','لسه مفيش أرقام هنا. العدّ بيبدأ بعد أول تحديث للتطبيق بيشغّل تتبع الشاشات.'))}
 else{d.screens_7d.forEach(function(s){var r=el('div','sc');r.appendChild(el('span',null,NAMES[s.screen]||s.screen));r.appendChild(el('b',null,num(s.n)));c.appendChild(r)})}
 app.appendChild(c);
-var n=el('div','card note','"ضيوف" = كل تثبيت جديد بيعمل حساب ضيف، فمن يعيد التثبيت بيتعدّ مرتين. الترجمات هنا اللي اتعملت أونلاين بس؛ الأوفلاين مش بيتسجل.');app.appendChild(n);
+var n=el('div','card note','الأرقام من تطبيق الأندرويد بس. استبعدنا تجارب المتصفح والسكربتات الداخلية. الترجمات فيها تجاربك انت شخصيًا، ومش بتشمل الأوفلاين.');app.appendChild(n);
 var t=new Date(d.generated_at);app.appendChild(el('div','foot','آخر تحديث: '+t.toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})));
 var rb=el('button',null,'تحديث');rb.style.display='block';rb.style.margin='12px auto 0';rb.onclick=load;app.appendChild(rb)}
 function load(){if(!key){ask();return}
