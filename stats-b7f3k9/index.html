@@ -51,11 +51,18 @@ else{var dc=el('div','card');dc.appendChild(el('div','big','—'));dc.appendChil
 app.appendChild(stat(d.translations_total,'ترجمة أونلاين من تطبيق الأندرويد',[[d.files_total,'ترجمات ملفات'],[d.saved_words,'كلمات محفوظة'],[d.saved_translations,'ترجمات محفوظة']]));
 app.appendChild(bars('ترجمات كل يوم',d.translations_by_day,'n'));
 if(d.devices_by_day.length)app.appendChild(bars('أجهزة جديدة كل يوم',d.devices_by_day,'n'));
+var sc=el('div','card');sc.appendChild(el('h2',null,'موقع LinguaPro (الزيارات)'));
+if(d.site&&d.site.d7&&d.site.d7.ok){var tb=el('div');tb.style.cssText='display:flex;gap:8px;margin-bottom:12px';var body=el('div');
+function list(t,rows,emp){var w=el('div');w.appendChild(el('div','lbl',t));if(!rows.length){w.appendChild(el('div','note','—'))}rows.forEach(function(x){var r=el('div','sc');r.appendChild(el('span',null,x.name||emp));r.appendChild(el('b',null,num(x.n)));w.appendChild(r)});w.style.marginTop='12px';return w}
+function show(k){body.textContent='';var s=d.site[k];var r=el('div','row');[[s.visitors,'زوّار'],[s.pageviews,'مرات فتح صفحة']].forEach(function(b){var q=el('div');q.appendChild(el('b',null,num(b[0])));q.appendChild(el('span',null,b[1]));r.appendChild(q)});r.style.marginTop='0';body.appendChild(r);body.appendChild(list('أكتر الصفحات',s.pages,'/'));body.appendChild(list('جاي منين',s.refs,'مباشر أو مش معروف'));body.appendChild(list('الدول',s.countries,'؟'))}
+[['d7','٧ أيام'],['d30','٣٠ يوم']].forEach(function(x){var bt=el('button',null,x[1]);bt.style.padding='6px 14px';bt.onclick=function(){show(x[0])};tb.appendChild(bt)});sc.appendChild(tb);sc.appendChild(body);show('d7')}
+else{sc.appendChild(el('div','note','مش قادر أجيب أرقام الموقع دلوقتي. جرّب تحديث بعد شوية.'))}
+app.appendChild(sc);
 var c=el('div','card');c.appendChild(el('h2',null,'الشاشات الأكتر استخدامًا (آخر ٧ أيام)'));
 if(!d.screens_7d.length){c.appendChild(el('div','note','لسه مفيش أرقام هنا. العدّ بيبدأ بعد أول تحديث للتطبيق بيشغّل تتبع الشاشات.'))}
 else{d.screens_7d.forEach(function(s){var r=el('div','sc');r.appendChild(el('span',null,NAMES[s.screen]||s.screen));r.appendChild(el('b',null,num(s.n)));c.appendChild(r)})}
 app.appendChild(c);
-var n=el('div','card note','الأرقام من تطبيق الأندرويد بس. استبعدنا تجارب المتصفح والسكربتات الداخلية. الترجمات فيها تجاربك انت شخصيًا، ومش بتشمل الأوفلاين.');app.appendChild(n);
+var n=el('div','card note','أرقام التطبيق من الأندرويد بس. أرقام الموقع من GoatCounter. استبعدنا تجارب المتصفح والسكربتات الداخلية. الترجمات فيها تجاربك انت شخصيًا، ومش بتشمل الأوفلاين.');app.appendChild(n);
 var t=new Date(d.generated_at);app.appendChild(el('div','foot','آخر تحديث: '+t.toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})));
 var rb=el('button',null,'تحديث');rb.style.display='block';rb.style.margin='12px auto 0';rb.onclick=load;app.appendChild(rb)}
 function load(){if(setupTok){doSetup();return}if(!key){doLogin();return}
