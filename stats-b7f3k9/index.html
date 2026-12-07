@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>LinguaPro - الأرقام</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0f1419;color:#eef2f6;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;padding:16px 14px 40px;max-width:520px;margin-inline:auto}
+h1{font-size:18px;margin:4px 0 14px;font-weight:700;color:#9fb3c8}
+.card{background:#18202a;border-radius:16px;padding:16px;margin-bottom:12px}
+.big{font-size:44px;font-weight:800;line-height:1.1}.lbl{color:#9fb3c8;font-size:14px;margin-top:2px}
+.row{display:flex;gap:10px;margin-top:12px}.row>div{flex:1;background:#202b37;border-radius:12px;padding:10px}
+.row b{font-size:22px;display:block}.row span{font-size:12px;color:#9fb3c8}
+h2{font-size:15px;margin:0 0 10px;color:#9fb3c8;font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;direction:ltr}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.bar i{display:block;width:100%;background:#3ea6ff;border-radius:6px 6px 0 0;min-height:2px}
+.bar em{font-style:normal;font-size:11px;color:#eef2f6;margin-bottom:3px}.bar u{text-decoration:none;font-size:10px;color:#9fb3c8;margin-top:4px}
+.sc{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #263240}.sc:last-child{border:0}
+.note{color:#9fb3c8;font-size:13px;line-height:1.6}.foot{color:#6b7f93;font-size:11px;text-align:center;margin-top:14px}
+button{background:#3ea6ff;border:0;color:#04121f;font-weight:700;border-radius:10px;padding:10px 16px;font-size:15px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #33465a;background:#0f1419;color:#fff;font-size:16px;margin-bottom:10px;direction:ltr}
+</style>
+</head>
+<body>
+<h1>LinguaPro · الأرقام</h1>
+<div id="app"><div class="card note">جاري التحميل...</div></div>
+<script>
+var URL_='https://fuzvmonlojxexgluwlen.supabase.co/rest/v1/rpc/';
+var APIKEY='sb_publishable__C9Cu5yG8SwQigsnyrbhHw_ls2XYb_p';
+var app=document.getElementById('app');
+var key=null;
+if(location.hash.length>1){key=decodeURIComponent(location.hash.slice(1));try{localStorage.setItem('lp_stats_key',key)}catch(e){}history.replaceState(null,'',location.pathname)}
+if(!key){try{key=localStorage.getItem('lp_stats_key')}catch(e){}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function ask(msg){app.textContent='';var c=el('div','card');c.appendChild(el('div','note',msg||'اكتب المفتاح'));var i=el('input');i.placeholder='key';c.appendChild(i);var b=el('button',null,'دخول');b.onclick=function(){key=i.value.trim();try{localStorage.setItem('lp_stats_key',key)}catch(e){}load()};c.appendChild(b);app.appendChild(c)}
+function num(n){return Number(n||0).toLocaleString('en-US')}
+function stat(big,lbl,boxes){var c=el('div','card');c.appendChild(el('div','big',num(big)));c.appendChild(el('div','lbl',lbl));if(boxes){var r=el('div','row');boxes.forEach(function(b){var d=el('div');d.appendChild(el('b',null,num(b[0])));d.appendChild(el('span',null,b[1]));r.appendChild(d)});c.appendChild(r)}return c}
+function bars(title,rows,k){var c=el('div','card');c.appendChild(el('h2',null,title));if(!rows.length){c.appendChild(el('div','note','لسه مفيش بيانات'));return c}var mx=Math.max.apply(null,rows.map(function(r){return r[k]}))||1;var w=el('div','bars');rows.forEach(function(r){var b=el('div','bar');b.appendChild(el('em',null,num(r[k])));var i=el('i');i.style.height=Math.max(2,Math.round(r[k]/mx*80))+'px';b.appendChild(i);b.appendChild(el('u',null,r.day.slice(8)+'/'+r.day.slice(5,7)));w.appendChild(b)});c.appendChild(w);return c}
+var NAMES={translate:'الترجمة',files:'الملفات',saved:'المحفوظات',flashcards:'الفلاش كارد',games:'الألعاب',friends:'الأصدقاء',settings:'الإعدادات',tests:'اختبارات المستوى',details:'التفاصيل'};
+function render(d){app.textContent='';
+app.appendChild(stat(d.users_total,'إجمالي المستخدمين',[[d.users_guest,'ضيوف (من غير حساب)'],[d.users_registered,'عندهم حساب'],[d.new_24h,'جدد آخر ٢٤ ساعة']]));
+app.appendChild(stat(d.translations_total,'ترجمة اتعملت أونلاين (الإجمالي)',[[d.files_total,'ترجمات ملفات'],[d.saved_words,'كلمات محفوظة'],[d.saved_translations,'ترجمات محفوظة']]));
+app.appendChild(bars('ترجمات كل يوم',d.translations_by_day,'n'));
+app.appendChild(bars('مستخدمين جداد كل يوم',d.signups_by_day,'n'));
+var c=el('div','card');c.appendChild(el('h2',null,'الشاشات الأكتر استخدامًا (آخر ٧ أيام)'));
+if(!d.screens_7d.length){c.appendChild(el('div','note','لسه مفيش أرقام هنا. العدّ بيبدأ بعد أول تحديث للتطبيق بيشغّل تتبع الشاشات.'))}
+else{d.screens_7d.forEach(function(s){var r=el('div','sc');r.appendChild(el('span',null,NAMES[s.screen]||s.screen));r.appendChild(el('b',null,num(s.n)));c.appendChild(r)})}
+app.appendChild(c);
+var n=el('div','card note','"ضيوف" = كل تثبيت جديد بيعمل حساب ضيف، فمن يعيد التثبيت بيتعدّ مرتين. الترجمات هنا اللي اتعملت أونلاين بس؛ الأوفلاين مش بيتسجل.');app.appendChild(n);
+var t=new Date(d.generated_at);app.appendChild(el('div','foot','آخر تحديث: '+t.toLocaleString('ar-EG',{timeZone:'Africa/Cairo'})));
+var rb=el('button',null,'تحديث');rb.style.display='block';rb.style.margin='12px auto 0';rb.onclick=load;app.appendChild(rb)}
+function load(){if(!key){ask();return}
+fetch(URL_+'stats_summary',{method:'POST',headers:{apikey:APIKEY,'content-type':'application/json'},body:JSON.stringify({p_key:key})}).then(function(r){return r.json()}).then(function(d){if(!d){try{localStorage.removeItem('lp_stats_key')}catch(e){}key=null;ask('المفتاح مش صح. جرّب تاني.');return}render(d)}).catch(function(){app.textContent='';app.appendChild(el('div','card note','حصلت مشكلة في الاتصال. جرّب تحديث الصفحة.'))})}
+load();
+</script>
+</body>
+</html>
