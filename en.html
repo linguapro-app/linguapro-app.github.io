@@ -122,9 +122,10 @@
   .privacy .who{font-weight:600; color:var(--ink)}
   .privacy .more{display:inline-block; margin-top:14px; font-size:13.5px; font-weight:600; color:var(--emerald); text-decoration:none; border-bottom:1.5px solid rgba(14,154,110,.35)}
   .privacy .more:hover{border-bottom-color:var(--emerald)}
-  .privacy-shot{display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:16px; padding-top:16px; border-top:1px solid var(--hair)}
-  .privacy-shot img{width:100%; max-width:300px; height:auto; border-radius:12px; border:1px solid var(--line); display:block}
-  .privacy-shot span{font-size:12px; line-height:1.6; color:var(--mute)}
+  .consent-shot{grid-column:1/-1; display:flex; flex-direction:column; align-items:center; gap:10px}
+  .consent-shot a{display:block; width:100%; max-width:560px}
+  .consent-shot img{display:block; width:100%; height:auto; border-radius:14px; border:1px solid var(--line); background:#fff}
+  .consent-shot span{font-size:12.5px; line-height:1.6; color:var(--mute); text-align:center; max-width:44ch}
 
   footer{margin-top:64px; border-top:1px solid var(--line); padding:26px 0 44px}
   .foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; font-size:13.5px; color:var(--mute)}
@@ -274,15 +275,18 @@
 
     <aside class="privacy">
       <h3><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v6c0 4.4 3 7.7 7 9 4-1.3 7-4.6 7-9V6z"/><path d="m9 12 2 2 4-4"/></svg>Privacy, before you download</h3>
-      <p><span class="who">Files:</span> when you translate a file (PDF, image, text, Word or audio), its content is sent to Google Gemini to be read and translated. We use Google's free API tier, and on that tier Google may use the content to improve its products, so don't put sensitive documents through it. We do not keep the file itself on our servers; we only keep the translations you choose to save.</p>
+      <p><span class="who">Files:</span> when you translate a file (PDF, image, text, Word or audio), its content is sent to Google Gemini to be read and translated. When you record speech in the app, the recording passes through the phone speech recogniser, and it is also sent to Google Gemini to be transcribed and translated. We do not keep the recording on our servers. We use Google's free API tier, and on that tier Google may use the content to improve its products, so don't put sensitive documents through it. We do not keep the file itself on our servers; we only keep the translations you choose to save.</p>
       <p><span class="who">Online translation</span> sends your text to Google Gemini, an external service, to translate it. Before you start, the app asks you to agree to two specific things: that your text is sent to Google Gemini, and that you are 18 or older, because Google's terms do not allow anyone under 18 to use that service.</p>
       <p><span class="who">The app itself</span> is free in full, with no paid version and no subscription. The "free tier" above is Google's plan that we use, not a plan inside the app.</p>
       <a class="more" href="privacy.html">Read the full privacy policy</a>
-      <div class="privacy-shot">
-        <img src="shots/en-7-consent.webp" width="420" height="351" loading="lazy" alt="The consent screen inside the app">
-        <span>The consent screen the app shows before the first online translation.</span>
-      </div>
     </aside>
+
+    <div class="consent-shot">
+      <a href="shots/consent-en.svg" target="_blank" rel="noopener">
+        <img src="shots/consent-en.svg" width="900" height="908" loading="lazy" alt="Consent screen in the app before the first online translation: it says the text you type and any audio file or recording you make in the app are sent to Google Gemini, a third-party service; the two checkboxes confirm you are 18 or older and that you agree your text and audio are sent; the button agrees to all of it.">
+      </a>
+      <span>The consent screen the app shows before the first online translation.</span>
+    </div>
   </section>
 </main>
 
