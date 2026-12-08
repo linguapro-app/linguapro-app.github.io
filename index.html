@@ -122,9 +122,10 @@
   .privacy .who{font-weight:600; color:var(--ink)}
   .privacy .more{display:inline-block; margin-top:14px; font-size:13.5px; font-weight:600; color:var(--emerald); text-decoration:none; border-bottom:1.5px solid rgba(14,154,110,.35)}
   .privacy .more:hover{border-bottom-color:var(--emerald)}
-  .privacy-shot{display:flex; flex-direction:column; align-items:flex-start; gap:10px; margin-top:16px; padding-top:16px; border-top:1px solid var(--hair)}
-  .privacy-shot img{width:100%; max-width:340px; height:auto; border-radius:12px; border:1px solid var(--line); display:block}
-  .privacy-shot span{font-size:12px; line-height:1.6; color:var(--mute)}
+  .consent-shot{grid-column:1/-1; display:flex; flex-direction:column; align-items:center; gap:10px}
+  .consent-shot a{display:block; width:100%; max-width:560px}
+  .consent-shot img{display:block; width:100%; height:auto; border-radius:14px; border:1px solid var(--line); background:#fff}
+  .consent-shot span{font-size:12.5px; line-height:1.6; color:var(--mute); text-align:center; max-width:44ch}
 
   footer{margin-top:64px; border-top:1px solid var(--line); padding:26px 0 44px}
   .foot{display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; font-size:13.5px; color:var(--mute)}
@@ -281,11 +282,14 @@
       <p><span class="who">الترجمة أونلاين</span> بتبعت نصك لـ Google Gemini، وهي خدمة خارجية، عشان تترجمه. قبل ما تبدأ التطبيق بيطلب منك توافق على شرطين واضحين: إن نصك بيتبعت لـ Google Gemini، وإنك 18 سنة أو أكبر، لأن شروط جوجل ماتسمحش إن حد تحت 18 سنة يستخدم الخدمة دي.</p>
       <p><span class="who">التطبيق نفسه</span> مجاني بالكامل، ومفيش نسخة مدفوعة ولا اشتراك. «الخطة المجانية» اللي فوق هي خطة جوجل اللي إحنا بنستخدمها، مش خطة في التطبيق.</p>
       <a class="more" href="privacy.html">سياسة الخصوصية كاملة</a>
-      <div class="privacy-shot">
-        <img src="shots/consent-ar.svg" width="640" height="643" loading="lazy" alt="شاشة الموافقة في التطبيق قبل أول ترجمة أونلاين: نص الترجمة وصوتك وتسجيلاتك بتتبعت لجوجل Gemini، وخانتي التأكيد إنك 18 سنة أو أكبر وإنك موافق، وزرار موافق على الكل.">
-        <span>شاشة الموافقة اللي بتظهر في التطبيق قبل أول ترجمة أونلاين.</span>
-      </div>
     </aside>
+
+    <div class="consent-shot">
+      <a href="shots/consent-ar.svg" target="_blank" rel="noopener">
+        <img src="shots/consent-ar.svg" width="900" height="904" loading="lazy" alt="شاشة الموافقة في التطبيق قبل أول ترجمة أونلاين: نص الترجمة وصوتك وتسجيلاتك بتتبعت لجوجل Gemini، وخانتي التأكيد إنك 18 سنة أو أكبر وإنك موافق، وزرار موافق على الكل.">
+      </a>
+      <span>شاشة الموافقة اللي بتظهر في التطبيق قبل أول ترجمة أونلاين.</span>
+    </div>
   </section>
 </main>
 
