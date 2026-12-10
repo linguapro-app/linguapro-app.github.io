@@ -311,7 +311,10 @@ async function viewChecks() {
       (c.masked !== c.original ? '<div style="margin-top:4px;font-size:13px;color:rgba(34,37,92,.6)">اللي الطرف التاني شافه: ' + esc(c.masked) + '</div>' : '') +
       '<div style="margin-top:6px;font-size:12px;color:rgba(34,37,92,.5)">' +
         (c.term ? 'الكلمة: ' + esc(c.term) + ' · ' : '') + 'المستوى: ' + esc(c.tier) + (c.category ? ' · ' + esc(c.category) : '') + (c.shadow ? ' · shadow' : '') +
-      '</div></div>';
+      '</div>' +
+      '<div class="act" style="margin-top:10px"><button class="b sub" data-warn="' + c.id + '">تحذير</button>' +
+      '<button class="b sub" data-stop="' + (c.user || '') + '">إيقاف</button></div>' +
+      '</div>';
   };
   return header('سجل الفحص', 'كل رسالة في الشات، واللي الفلتر عمله بيها') + '<main>' +
     '<div class="card"><input id="q" placeholder="دوّر بكلمة من الرسالة" value="' + esc(S.q) + '">' +
@@ -391,6 +394,16 @@ document.addEventListener('click', async (ev) => {
     toast('الرسالة اتشالت'); render(); return;
   }
 
+  if (el.dataset.warn) {
+    if (!confirm('تحذير الحساب ده على الرسالة دي؟')) return;
+    const r = await rpc('admin_warn_check', { p_check: Number(el.dataset.warn) });
+    toast(r && r.ok ? 'التحذير راح للحساب' : 'ما نفعش، جرّب تاني'); render(); return;
+  }
+  if (el.dataset.stop) {
+    if (!confirm('إيقاف الحساب ده؟ هيتقفل عليه الشات.')) return;
+    const r = await rpc('admin_block_user', { p_user: el.dataset.stop, p_reason: 'من سجل الفحص' });
+    toast(r && r.ok ? 'الحساب اتوقف' : 'ما نفعش، جرّب تاني'); render(); return;
+  }
   const act = el.dataset.act;
   if (act === 'login') {
     const email = document.getElementById('email').value.trim();
