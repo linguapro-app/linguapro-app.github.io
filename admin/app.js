@@ -325,6 +325,8 @@ document.addEventListener('click', async (ev) => {
     el.disabled = true;
     try {
       await signIn(email, pass);
+      // أول دخول على الحساب الأساسي بيحط نفسه owner مرة واحدة، وبعدها القايمة هي الحكم.
+      await rpc('admin_bootstrap').catch(() => null);
       const me = await rpc('admin_me');
       if (!me) { signOut(); S.err = 'الحساب ده مش في قايمة الإدارة.'; render(); return; }
       S.me = me;
@@ -392,6 +394,7 @@ document.addEventListener('click', async (ev) => {
   } catch { S.session = null; }
   if (!S.session) { go('login'); return; }
   try {
+    await rpc('admin_bootstrap').catch(() => null);
     const me = await rpc('admin_me');
     if (!me) { signOut(); return; }
     S.me = me;
