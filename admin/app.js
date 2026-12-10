@@ -74,7 +74,14 @@ async function rpc(name, args) {
     });
     if (r.status === 401) return { __retry: true };
     const txt = await r.text();
-    if (!r.ok) throw new Error(txt || ('http ' + r.status));
+    if (!r.ok) {
+      // The detail stays in the console for whoever is debugging; the screen gets Arabic.
+      try { console.error('rpc ' + name + ' ' + r.status, txt); } catch (e) {}
+      const e = new Error('server');
+      e.detail = txt;
+      e.status = r.status;
+      throw e;
+    }
     return txt ? JSON.parse(txt) : null;
   };
   let out = await call();
@@ -143,6 +150,12 @@ function go(view, opts) {
 }
 
 /* ---------- views ---------- */
+function failed(line) {
+  return header('مش شغال دلوقتي', '') + '<main><div class="card" style="text-align:center;padding:22px">' +
+    '<div style="font-size:15px;font-weight:700;color:#22255C">' + esc(line) + '</div>' +
+    '<button class="b" style="margin-top:14px" data-act="reload">جرّب تاني</button></div></main>';
+}
+
 function viewLogin(err, note) {
   return '<div class="center"><div style="font-size:13px;font-weight:700;color:#0E9A6E;letter-spacing:.6px">LINGUAPRO</div>' +
     '<div style="font-size:26px;font-weight:800;margin-top:8px">لوحة الإدارة</div>' +
@@ -279,7 +292,8 @@ async function viewAccount() {
 }
 
 async function viewNotices() {
-  const list = await rpc('admin_notices');
+  let list;
+  try { list = await rpc('admin_notices'); } catch (e) { return failed('الرسايل مش راضية تتحمل دلوقتي. جرّب تحدّث الصفحة.'); }
   if (!list) return notAllowed();
   return header('رسالة للناس', 'بتظهر في الجرس عند كل المستخدمين') + '<main>' +
     '<div class="card">' +
@@ -315,8 +329,12 @@ async function render() {
     else html = viewLogin();
     app.innerHTML = html;
   } catch (e) {
-    app.innerHTML = header('حصلت مشكلة') + '<main><div class="card"><div class="err">' + esc(e.message) + '</div>' +
-      '<div class="act"><button class="b sub" data-act="signout">تسجيل الخروج</button></div></div></main>';
+    // Whatever the server said, the page says one plain sentence and offers the two ways out.
+    try { console.error('render', S.view, e && e.detail ? e.detail : e); } catch (x) {}
+    app.innerHTML = header('حصلت مشكلة') + '<main><div class="card" style="text-align:center;padding:22px">' +
+      '<div style="font-size:15px;font-weight:700;color:#22255C">الصفحة دي مش راضية تتحمل دلوقتي. جرّب تاني بعد شوية.</div>' +
+      '<div class="act" style="margin-top:14px"><button class="b" data-act="reload">جرّب تاني</button>' +
+      '<button class="b sub" data-act="signout">تسجيل الخروج</button></div></div></main>';
   }
 }
 
@@ -362,6 +380,7 @@ document.addEventListener('click', async (ev) => {
     return;
   }
   if (act === 'signout') { signOut(); return; }
+  if (act === 'reload') { render(); return; }
   if (act === 'tab-open') { S.tab = 'open'; render(); return; }
   if (act === 'tab-done') { S.tab = 'done'; render(); return; }
   if (act === 'search') { S.q = document.getElementById('q').value.trim(); render(); return; }
