@@ -68,3 +68,5 @@ s{color:var(--bad);text-decoration-thickness:2px}
 .toast.on{opacity:1}
 .center{padding:96px 26px 0;text-align:center}
 @media (min-width:560px){ .nav{max-width:520px;margin-inline:auto;left:auto;right:auto} }
+
+.ok{background:#EFF7F4;color:#0E9A6E;border-radius:12px;padding:10px 12px;font-size:13px;font-weight:700;margin:8px 0}

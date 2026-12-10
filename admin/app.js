@@ -6,7 +6,31 @@ const KEY = 'sb_publishable__C9Cu5yG8SwQigsnyrbhHw_ls2XYb_p';
 const STORE = 'lp_admin_session';
 
 const app = document.getElementById('app');
-const S = { session: null, me: null, view: 'boot', tab: 'open', report: null, account: null, q: '' };
+const S = { session: null, me: null, view: 'boot', tab: 'open', report: null, account: null, q: '', note: '' };
+
+/* ---------- plain Arabic for the auth failures people actually hit ---------- */
+// The provider answers in English, sometimes mixed. Nothing English reaches the screen:
+// every known failure gets one Arabic line and the next step, the rest get a plain one.
+function authMsg(e) {
+  const raw = String((e && (e.message || e.error || e.msg)) || '');
+  const low = raw.toLowerCase();
+  if (low.includes('email not confirmed') || low.includes('email_not_confirmed')) {
+    return 'الإيميل لسه ما اتأكدش. افتح الرسالة اللي وصلت على بريدك واضغط اللينك، وبعدها سجّل دخول.';
+  }
+  if (low.includes('invalid login credentials') || low.includes('invalid_grant') || low.includes('invalid password')) {
+    return 'الإيميل أو كلمة السر غلط. جرّب تاني، أو استخدم رابط تغيير كلمة السر.';
+  }
+  if (low.includes('user not found') || low.includes('user_not_found') || low.includes('no such user')) {
+    return 'مفيش حساب بالإيميل ده. اعمل كلمة سر الأول من صفحة «أول مرة؟».';
+  }
+  if (low.includes('too many') || low.includes('rate limit') || low.includes('429') || low.includes('over_email_send_rate_limit')) {
+    return 'محاولات كتير ورا بعض. استنى دقيقة وبعدها جرّب تاني.';
+  }
+  if (low.includes('signup') && low.includes('disabled')) {
+    return 'التسجيل مقفول دلوقتي.';
+  }
+  return 'الدخول مش مظبوط دلوقتي. جرّب تاني بعد شوية.';
+}
 
 /* ---------- server ---------- */
 async function authCall(path, body, token) {
@@ -119,11 +143,12 @@ function go(view, opts) {
 }
 
 /* ---------- views ---------- */
-function viewLogin(err) {
+function viewLogin(err, note) {
   return '<div class="center"><div style="font-size:13px;font-weight:700;color:#0E9A6E;letter-spacing:.6px">LINGUAPRO</div>' +
     '<div style="font-size:26px;font-weight:800;margin-top:8px">لوحة الإدارة</div>' +
     '<div style="font-size:13.5px;color:rgba(34,37,92,.55);margin-top:6px">للدعم والإشراف بس</div></div>' +
     '<div style="padding:26px 22px 0"><div class="card" style="padding:18px">' +
+    (note ? '<div class="ok">' + esc(note) + '</div>' : '') +
     (err ? '<div class="err">' + esc(err) + '</div>' : '') +
     '<div class="label">الإيميل</div><input id="email" type="email" inputmode="email" autocomplete="username" dir="ltr" value="linguapro.support@gmail.com">' +
     '<div class="label">كلمة السر</div><input id="pass" type="password" autocomplete="current-password">' +
@@ -279,7 +304,7 @@ async function viewNotices() {
 async function render() {
   try {
     if (S.view === 'boot') { app.innerHTML = '<div class="center"><div class="note">لحظة…</div></div>'; return; }
-    if (S.view === 'login') { app.innerHTML = viewLogin(S.err); S.err = ''; return; }
+    if (S.view === 'login') { app.innerHTML = viewLogin(S.err, S.note); S.err = ''; S.note = ''; return; }
     let html;
     if (S.view === 'numbers') html = await viewNumbers();
     else if (S.view === 'reports') html = await viewReports();
@@ -332,7 +357,7 @@ document.addEventListener('click', async (ev) => {
       S.me = me;
       go(me.role === 'owner' ? 'numbers' : 'reports');
     } catch (e) {
-      S.err = 'الدخول مش مظبوط: ' + e.message; render();
+      S.err = authMsg(e); render();
     } finally { el.disabled = false; }
     return;
   }
@@ -392,7 +417,10 @@ document.addEventListener('click', async (ev) => {
     const raw = localStorage.getItem(STORE);
     if (raw) S.session = JSON.parse(raw);
   } catch { S.session = null; }
-  if (!S.session) { go('login'); return; }
+  if (!S.session) {
+    if (/[?&]confirmed=1/.test(location.search)) S.note = 'الإيميل اتأكد. سجّل دخول بكلمة السر اللي حفظتها.';
+    go('login'); return;
+  }
   try {
     await rpc('admin_bootstrap').catch(() => null);
     const me = await rpc('admin_me');
