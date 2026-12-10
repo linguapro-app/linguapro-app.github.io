@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LinguaPro · كلمة السر</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0E9A6E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="nonav">
+<div id="app"></div>
+<div id="toast" class="toast"></div>
+<script>
+const SB = 'https://fuzvmonlojxexgluwlen.supabase.co';
+const KEY = 'sb_publishable__C9Cu5yG8SwQigsnyrbhHw_ls2XYb_p';
+const app = document.getElementById('app');
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let msg = '', bad = false;
+
+function view() {
+  return '<div class="center"><div style="font-size:13px;font-weight:700;color:#0E9A6E;letter-spacing:.6px">LINGUAPRO</div>' +
+    '<div style="font-size:24px;font-weight:800;margin-top:8px">كلمة سر لوحة الإدارة</div>' +
+    '<div style="font-size:13.5px;color:rgba(34,37,92,.55);margin-top:6px">إنت اللي بتكتبها، ومحدش غيرك يشوفها</div></div>' +
+    '<div style="padding:24px 22px 0"><div class="card" style="padding:18px">' +
+    (msg ? '<div class="' + (bad ? 'err' : 'note') + '" style="' + (bad ? '' : 'background:#EFF7F4;padding:10px 12px;border-radius:12px;margin-bottom:10px') + '">' + esc(msg) + '</div>' : '') +
+    '<div class="label">الإيميل</div><input id="email" type="email" inputmode="email" dir="ltr" value="linguapro.support@gmail.com">' +
+    '<div class="label">كلمة السر الجديدة</div><input id="p1" type="password" autocomplete="new-password">' +
+    '<div class="label">اكتبها تاني</div><input id="p2" type="password" autocomplete="new-password">' +
+    '<button class="b" style="margin-top:6px" id="go">احفظ كلمة السر</button>' +
+    '<button class="b sub" id="link" style="margin-top:8px">عندي حساب وعايز رابط بدل كلمة السر</button>' +
+    '</div>' +
+    '<div class="note" style="text-align:center;padding:0 6px">بعد ما تحفظها، افتح صفحة الدخول وسجّل بالكلمة دي. لو الإيميل ليه حساب خلاص، الزر التاني بيبعتلك رابط تغيير على نفس الإيميل.</div></div>';
+}
+
+function paint() { app.innerHTML = view(); wire(); }
+
+function wire() {
+  document.getElementById('go').onclick = async (ev) => {
+    const email = document.getElementById('email').value.trim();
+    const p1 = document.getElementById('p1').value, p2 = document.getElementById('p2').value;
+    if (p1.length < 8) { msg = 'كلمة السر لازم 8 حروف أو أكتر.'; bad = true; paint(); return; }
+    if (p1 !== p2) { msg = 'الكلمتين مش زي بعض.'; bad = true; paint(); return; }
+    ev.target.disabled = true;
+    try {
+      const r = await fetch(SB + '/auth/v1/signup', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: KEY },
+        body: JSON.stringify({ email, password: p1 }) });
+      const j = await r.json().catch(() => ({}));
+      const exists = j && j.user && Array.isArray(j.user.identities) && j.user.identities.length === 0;
+      if (r.ok && !exists) {
+        msg = 'تمام، كلمة السر اتحفظت. ارجع لصفحة الدخول وسجّل بيها.'; bad = false;
+      } else if (exists) {
+        msg = 'الإيميل ده ليه حساب خلاص. دوس الزر التاني عشان يوصلك رابط تغيير كلمة السر.'; bad = false;
+      } else {
+        msg = 'ما نفعش: ' + (j.msg || j.error_description || j.error || r.status); bad = true;
+      }
+    } catch (e) { msg = 'ما نفعش: ' + e.message; bad = true; }
+    paint();
+  };
+  document.getElementById('link').onclick = async (ev) => {
+    const email = document.getElementById('email').value.trim();
+    ev.target.disabled = true;
+    try {
+      const r = await fetch(SB + '/auth/v1/recover', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: KEY },
+        body: JSON.stringify({ email }) });
+      msg = r.ok ? 'لو الإيميل ده له حساب، رابط تغيير كلمة السر وصل على بريده.' : 'ما نفعش، جرّب تاني.';
+      bad = !r.ok;
+    } catch (e) { msg = 'ما نفعش: ' + e.message; bad = true; }
+    paint();
+  };
+}
+paint();
+</script>
+</body>
+</html>
