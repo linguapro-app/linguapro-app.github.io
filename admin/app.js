@@ -130,7 +130,7 @@ const removedCount = (received) => (String(received || '').split(/\s+/).filter((
 function nav(active) {
   if (!S.me) return '';
   const items = S.me.role === 'owner'
-    ? [['numbers', '▦', 'الأرقام'], ['reports', '⚑', 'البلاغات'], ['accounts', '◍', 'الحسابات'], ['notices', '✉', 'رسالة للناس']]
+    ? [['numbers', '▦', 'الأرقام'], ['reports', '⚑', 'البلاغات'], ['accounts', '◍', 'الحسابات'], ['checks', '⌕', 'سجل الفحص'], ['notices', '✉', 'رسالة للناس']]
     : [['reports', '⚑', 'البلاغات']];
   return '<div class="nav">' + items.map(([v, ic, label]) =>
     '<div data-go="' + v + '" class="' + (active === v ? 'on' : '') + '"><span class="ic">' + ic + '</span>' + label + '</div>'
@@ -150,6 +150,10 @@ function go(view, opts) {
 }
 
 /* ---------- views ---------- */
+function when(iso) {
+  try { const d = new Date(iso); return d.toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch (e) { return String(iso || ''); }
+}
+
 function failed(line) {
   return header('مش شغال دلوقتي', '') + '<main><div class="card" style="text-align:center;padding:22px">' +
     '<div style="font-size:15px;font-weight:700;color:#22255C">' + esc(line) + '</div>' +
@@ -291,6 +295,31 @@ async function viewAccount() {
     '</main>' + nav('accounts');
 }
 
+// Every check the server ran on a chat message, pass included. The point of the page is
+// that a silent pass is visible: the text that went in, what came back, and the decision.
+async function viewChecks() {
+  let list;
+  try { list = await rpc('admin_checks', { p_q: S.q }); } catch (e) { return failed('سجل الفحص مش راضي يتحمل دلوقتي. جرّب تحدّث الصفحة.'); }
+  if (!list) return notAllowed();
+  const row = (c) => {
+    const decided = c.tier === 'none' ? 'عدّى' : (c.tier === 'escalate' ? 'بيتحسب' : c.tier === 'block' ? 'وقف' : 'تنجيم');
+    const tag = c.tier === 'none' ? 'pill' : 'pill stop';
+    return '<div class="card">' +
+      '<div class="head"><div><div class="meta" dir="ltr" style="text-align:right">' + esc(when(c.at)) + ' · ' + esc(c.who || '') + '</div></div>' +
+      '<div class="' + tag + '">' + decided + '</div></div>' +
+      '<div style="margin-top:8px;font-size:14px;font-weight:700;color:#22255C">' + esc(c.original) + '</div>' +
+      (c.masked !== c.original ? '<div style="margin-top:4px;font-size:13px;color:rgba(34,37,92,.6)">اللي الطرف التاني شافه: ' + esc(c.masked) + '</div>' : '') +
+      '<div style="margin-top:6px;font-size:12px;color:rgba(34,37,92,.5)">' +
+        (c.term ? 'الكلمة: ' + esc(c.term) + ' · ' : '') + 'المستوى: ' + esc(c.tier) + (c.category ? ' · ' + esc(c.category) : '') + (c.shadow ? ' · shadow' : '') +
+      '</div></div>';
+  };
+  return header('سجل الفحص', 'كل رسالة في الشات، واللي الفلتر عمله بيها') + '<main>' +
+    '<div class="card"><input id="q" placeholder="دوّر بكلمة من الرسالة" value="' + esc(S.q) + '">' +
+    '<button class="b" data-act="checks-search">دوّر</button></div>' +
+    (list.length ? list.map(row).join('') : '<div class="empty"><div class="big">مفيش فحوصات</div><div class="note">أول رسالة في الشات هتظهر هنا، عدّت أو اتنجمت.</div></div>') +
+    '</main>' + nav('checks');
+}
+
 async function viewNotices() {
   let list;
   try { list = await rpc('admin_notices'); } catch (e) { return failed('الرسايل مش راضية تتحمل دلوقتي. جرّب تحدّث الصفحة.'); }
@@ -325,6 +354,7 @@ async function render() {
     else if (S.view === 'report') html = await viewReport();
     else if (S.view === 'accounts') html = await viewAccounts();
     else if (S.view === 'account') html = await viewAccount();
+    else if (S.view === 'checks') html = await viewChecks();
     else if (S.view === 'notices') html = await viewNotices();
     else html = viewLogin();
     app.innerHTML = html;
@@ -384,6 +414,7 @@ document.addEventListener('click', async (ev) => {
   if (act === 'tab-open') { S.tab = 'open'; render(); return; }
   if (act === 'tab-done') { S.tab = 'done'; render(); return; }
   if (act === 'search') { S.q = document.getElementById('q').value.trim(); render(); return; }
+  if (act === 'checks-search') { S.q = document.getElementById('q').value.trim(); render(); return; }
 
   if (act === 'shadow-on' || act === 'shadow-off') {
     const want = act === 'shadow-on';
