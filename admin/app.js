@@ -312,8 +312,11 @@ async function viewChecks() {
       '<div style="margin-top:6px;font-size:12px;color:rgba(34,37,92,.5)">' +
         (c.term ? 'الكلمة: ' + esc(c.term) + ' · ' : '') + 'المستوى: ' + esc(c.tier) + (c.category ? ' · ' + esc(c.category) : '') + (c.shadow ? ' · shadow' : '') +
       '</div>' +
-      '<div class="act" style="margin-top:10px"><button class="b sub" data-warn="' + c.id + '">تحذير</button>' +
-      '<button class="b sub" data-stop="' + (c.user || '') + '">إيقاف</button></div>' +
+      '<div class="act" style="margin-top:10px">' + (c.action
+        ? '<div class="pill">' + (c.action === 'warned' ? 'اتحذّر' : c.action === 'stopped' ? 'اتوقف' : 'اتجاهل') + '</div>'
+        : '<button class="b sub" data-warn="' + c.id + '">تحذير</button>' +
+          '<button class="b sub" data-stop="' + c.id + '">إيقاف</button>' +
+          '<button class="b sub" data-ignore="' + c.id + '">تجاهل</button>') + '</div>' +
       '</div>';
   };
   return header('سجل الفحص', 'كل رسالة في الشات، واللي الفلتر عمله بيها') + '<main>' +
@@ -401,8 +404,12 @@ document.addEventListener('click', async (ev) => {
   }
   if (el.dataset.stop) {
     if (!confirm('إيقاف الحساب ده؟ هيتقفل عليه الشات.')) return;
-    const r = await rpc('admin_block_user', { p_user: el.dataset.stop, p_reason: 'من سجل الفحص' });
+    const r = await rpc('admin_stop_check', { p_check: Number(el.dataset.stop), p_reason: 'من سجل الفحص' });
     toast(r && r.ok ? 'الحساب اتوقف' : 'ما نفعش، جرّب تاني'); render(); return;
+  }
+  if (el.dataset.ignore) {
+    const r = await rpc('admin_ignore_check', { p_check: Number(el.dataset.ignore) });
+    toast(r && r.ok ? 'اتجاهل' : 'ما نفعش، جرّب تاني'); render(); return;
   }
   const act = el.dataset.act;
   if (act === 'login') {
