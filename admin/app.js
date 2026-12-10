@@ -15,7 +15,7 @@ function authMsg(e) {
   const raw = String((e && (e.message || e.error || e.msg)) || '');
   const low = raw.toLowerCase();
   if (low.includes('email not confirmed') || low.includes('email_not_confirmed')) {
-    return 'الإيميل لسه ما اتأكدش. افتح الرسالة اللي وصلت على بريدك واضغط اللينك، وبعدها سجّل دخول.';
+    return 'الإيميل لسه ما اتأكدش. افتح الرسالة، وخُد الكود الـ6 أرقام اللي فيها، واكتبه في صفحة «أول مرة؟» وهتدخل على طول.';
   }
   if (low.includes('invalid login credentials') || low.includes('invalid_grant') || low.includes('invalid password')) {
     return 'الإيميل أو كلمة السر غلط. جرّب تاني، أو استخدم رابط تغيير كلمة السر.';

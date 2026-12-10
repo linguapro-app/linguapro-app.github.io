@@ -48,12 +48,16 @@ function view() {
     '<button class="b" style="margin-top:6px" id="go">احفظ كلمة السر</button>' +
     '<button class="b sub" id="link" style="margin-top:8px">عندي حساب وعايز رابط بدل كلمة السر</button>' +
     '</div>' +
-    '<div class="note" style="text-align:center;padding:0 6px">بعد ما تحفظها، افتح صفحة الدخول وسجّل بالكلمة دي. لو الإيميل ليه حساب خلاص، الزر التاني بيبعتلك رابط تغيير على نفس الإيميل.</div></div>';
+    '<div class="note" style="text-align:center;padding:0 6px">بعد ما تحفظها، لو الإيميل لسه ما اتأكدش هيوصلك كود من 6 أرقام. اكتبه تحت وهتدخل على طول. لو الإيميل ليه حساب خلاص، الزر التاني بيبعتلك كود تغيير كلمة السر.</div>'
+    + '<div style="padding:16px 22px 0"><div class="card" style="padding:18px">' +
+    '<div class="label">الكود اللي وصل على بريدك (6 أرقام)</div><input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" dir="ltr" maxlength="6">' +
+    '<button class="b" style="margin-top:6px" id="verify">تأكيد الكود والدخول</button>' +
+    '<div class="note" style="text-align:center;padding:6px 6px 0">الكود بيتبعت على نفس الإيميل اللي فوق. لو مفيش كود، دوس «احفظ كلمة السر» تاني وهيتحول واحد جديد.</div></div></div></div>';
 }
 
 function authMsg(e) {
   const low = String((e && (e.message || e.error || e.msg)) || '').toLowerCase();
-  if (low.includes('email not confirmed') || low.includes('email_not_confirmed')) return 'الإيميل لسه ما اتأكدش. افتح الرسالة اللي وصلت على بريدك واضغط اللينك، وبعدها سجّل دخول.';
+  if (low.includes('email not confirmed') || low.includes('email_not_confirmed')) return 'الإيميل لسه ما اتأكدش. خُد الكود الـ6 أرقام من الرسالة اللي على بريدك واكتبه تحت.';
   if (low.includes('invalid login credentials') || low.includes('invalid_grant')) return 'الإيميل أو كلمة السر غلط.';
   if (low.includes('user not found') || low.includes('no such user')) return 'مفيش حساب بالإيميل ده. احفظ كلمة سر جديدة من هنا الأول.';
   if (low.includes('too many') || low.includes('rate limit') || low.includes('429')) return 'محاولات كتير ورا بعض. استنى دقيقة وبعدها جرّب تاني.';
@@ -100,6 +104,25 @@ function wire() {
       } else {
         msg = authMsg({ message: j.msg || j.error_description || j.error || ('http ' + r.status) }); bad = true;
       }
+    } catch (e) { msg = authMsg(e); bad = true; }
+    paint();
+  };
+  document.getElementById('verify').onclick = async (ev) => {
+    const email = document.getElementById('email').value.trim();
+    const code = (document.getElementById('code').value || '').trim();
+    if (!/^\d{6}$/.test(code)) { msg = 'الكود 6 أرقام. اكتبه زي ما وصل بالظبط.'; bad = true; paint(); return; }
+    ev.target.disabled = true;
+    try {
+      const r = await fetch(SB + '/auth/v1/verify', { method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: KEY },
+        body: JSON.stringify({ type: 'signup', email, token: code }) });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.access_token) {
+        localStorage.setItem('lp_admin_session', JSON.stringify({ access: j.access_token, refresh: j.refresh_token, at: Date.now(), email: (j.user && j.user.email) || email }));
+        location.href = '/admin/';
+        return;
+      }
+      msg = authMsg({ message: j.msg || j.error_description || j.error || ('http ' + r.status) }); bad = true;
     } catch (e) { msg = authMsg(e); bad = true; }
     paint();
   };
