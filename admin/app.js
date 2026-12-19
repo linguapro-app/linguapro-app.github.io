@@ -376,8 +376,9 @@ async function render() {
 
 /* ---------- actions ---------- */
 document.addEventListener('click', async (ev) => {
-  const el = ev.target.closest('[data-go],[data-act],[data-report],[data-account],[data-del-warning],[data-del-notice],[data-kind]');
+  const el = ev.target.closest('[data-go],[data-act],[data-report],[data-account],[data-del-warning],[data-del-notice],[data-kind],[data-warn],[data-stop],[data-ignore]');
   if (!el) return;
+  try {
 
   if (el.dataset.kind) { S.kind = el.dataset.kind; render(); return; }
 
@@ -475,6 +476,10 @@ document.addEventListener('click', async (ev) => {
     const out = await rpc('admin_notice_send', { p_kind: S.kind || 'update', p_title: title, p_body: body });
     if (!out || !out.ok) { toast('الرسالة ما اتبعتتش'); return; }
     toast('الرسالة اتبعتت للكل'); render(); return;
+  }
+  } catch (e) {
+    try { console.error('action', e && e.detail ? e.detail : e); } catch (x) {}
+    toast('ما نفعش. جرّب تاني، ولو كرر معاك قول ليّ.');
   }
 });
 
