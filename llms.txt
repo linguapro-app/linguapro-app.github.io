@@ -1,6 +1,6 @@
 # LinguaPro
 
-> LinguaPro تطبيق ترجمة ذكي بيفهم اللهجة المصرية ويترجم بين العربية والإنجليزية والألمانية والإسبانية. ترجمة فورية، نطق صوتي، حفظ كلمات، ومحادثة ذكية.
+> LinguaPro تطبيق ترجمة ذكي بيفهم اللهجة المصرية ويترجم بين العربية والإنجليزية والألمانية والإسبانية والفرنسية والإيطالية، ومعاه قاموس واختبارات مستوى وشات مع أصحابك.
 
 Website: https://linguapro.me/
 English page: https://linguapro.me/en.html
@@ -13,13 +13,22 @@ LinguaPro is an Android translation and language-learning app.
 - English
 - German
 - Spanish
+- French
+- Italian
 
 ## Features
 
-- Instant translation between Arabic (including Egyptian dialect), English, German, and Spanish
+- Instant translation between Arabic (including Egyptian dialect), English, German, Spanish, French and Italian, with no translate button
+- Seven styles and three modes, and an explanation of every choice the translation makes
+- A dictionary: a word in German, English, Spanish, French or Italian, its meaning in Arabic, how to say it, and a short practice on it
+- Level tests in five languages (German, English, Spanish, French, Italian), adaptive, with a link to the official test of the body that certifies that language
+- Saved words with a review and two games (matching and quiz)
+- File translation: PDF, Word, txt, images and audio up to 10 MB, plus live recording
+- Friends: add a friend with a code, chat with messages, photos, files and voice notes, set challenges, see each other's study streak, block and report
+- Offline draft translation once the offline packs are downloaded
+- The app interface in six languages, or automatic to follow the phone
 - Voice pronunciation
-- Saved words and vocabulary learning
-- Smart conversation
+- Three characters in the app: Lingo, Thina and Mohamed
 
 ## Links
 

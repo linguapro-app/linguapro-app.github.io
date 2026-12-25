@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LinguaPro — your language, in your pocket</title>
-<meta name="description" content="LinguaPro is a smart translation app that understands the Egyptian dialect and translates between Arabic, English, German, and Spanish. Instant translation, voice pronunciation, word saving, and smart conversation.">
+<meta name="description" content="LinguaPro is a smart translation app that understands the Egyptian dialect and translates between Arabic, English, German, Spanish, French and Italian. Instant translation, voice pronunciation, a dictionary, word saving, level tests, and chat with friends.">
 <link rel="canonical" href="https://linguapro.me/en.html">
 <link rel="alternate" hreflang="ar-EG" href="https://linguapro.me/">
 <link rel="alternate" hreflang="en" href="https://linguapro.me/en.html">
@@ -14,12 +14,12 @@
 <meta property="og:site_name" content="LinguaPro">
 <meta property="og:locale" content="en_US">
 <meta property="og:title" content="LinguaPro — your language, in your pocket">
-<meta property="og:description" content="LinguaPro is a smart translation app that understands the Egyptian dialect and translates between Arabic, English, German, and Spanish. Instant translation, voice pronunciation, word saving, and smart conversation.">
+<meta property="og:description" content="LinguaPro is a smart translation app that understands the Egyptian dialect and translates between Arabic, English, German, Spanish, French and Italian. Instant translation, voice pronunciation, a dictionary, word saving, level tests, and chat with friends.">
 <meta property="og:url" content="https://linguapro.me/en.html">
 <meta property="og:image" content="https://linguapro.me/og-en.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"> <script type="application/ld+json"> { "@context": "https://schema.org", "@graph": [ { "@type": "WebSite", "@id": "https://linguapro.me/#website", "name": "LinguaPro", "url": "https://linguapro.me/", "inLanguage": "en", "description": "LinguaPro is a smart translation app that understands the Egyptian dialect and translates between Arabic, English, German, and Spanish. Instant translation, voice pronunciation, word saving, and smart conversation.",  "sameAs": ["https://github.com/linguapro-app", "https://github.com/linguapro-app/linguapro"] }, { "@type": "SoftwareApplication", "@id": "https://linguapro.me/#app", "name": "LinguaPro", "url": "https://linguapro.me/", "applicationCategory": "EducationalApplication", "operatingSystem": "Android", "inLanguage": ["ar-EG", "en", "de", "es"], "description": "LinguaPro is a smart translation app that understands the Egyptian dialect and translates between Arabic, English, German, and Spanish. Instant translation, voice pronunciation, word saving, and smart conversation.",  "sameAs": ["https://github.com/linguapro-app", "https://github.com/linguapro-app/linguapro"] } ] } </script>
+<meta name="twitter:card" content="summary_large_image"> <script type="application/ld+json"> { "@context": "https://schema.org", "@graph": [ { "@type": "WebSite", "@id": "https://linguapro.me/#website", "name": "LinguaPro", "url": "https://linguapro.me/", "inLanguage": "en", "description": "LinguaPro is a smart translation app that understands the Egyptian dialect and translates between Arabic, English, German, Spanish, French and Italian. Instant translation, voice pronunciation, a dictionary, word saving, level tests, and chat with friends.",  "sameAs": ["https://github.com/linguapro-app", "https://github.com/linguapro-app/linguapro"] }, { "@type": "SoftwareApplication", "@id": "https://linguapro.me/#app", "name": "LinguaPro", "url": "https://linguapro.me/", "applicationCategory": "EducationalApplication", "operatingSystem": "Android", "inLanguage": ["ar-EG", "en", "de", "es", "fr", "it"], "description": "LinguaPro is a smart translation app that understands the Egyptian dialect and translates between Arabic, English, German, Spanish, French and Italian. Instant translation, voice pronunciation, a dictionary, word saving, level tests, and chat with friends.",  "sameAs": ["https://github.com/linguapro-app", "https://github.com/linguapro-app/linguapro"] } ] } </script>
 
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
@@ -157,6 +157,20 @@
     .cta-note{max-width:none}
     .sec-h{margin-top:40px}
   }
+  .trio{display:flex; align-items:center; gap:34px; background:var(--card); border:1px solid var(--line); border-radius:24px; padding:26px 30px; margin-top:34px; box-shadow:0 10px 30px rgba(34,37,92,.06)}
+  .trio-pic{flex:0 0 auto; width:40%; max-width:400px; border-radius:20px; overflow:hidden; box-shadow:0 12px 26px rgba(34,37,92,.10)}
+  .trio-pic img{display:block; width:100%; height:auto}
+  .trio h2{margin:0 0 8px; font-size:26px; letter-spacing:-.01em}
+  .trio p{margin:0 0 10px; color:var(--mute); font-size:16.5px; line-height:1.85}
+  .trio p:last-child{margin-bottom:0}
+  @media (max-width:720px){.trio{flex-direction:column; align-items:stretch; gap:18px; padding:22px} .trio-pic{width:100%; max-width:100%}}
+  @media (max-width:520px){
+    .wrap{padding:0 16px}
+    .nav{flex-wrap:wrap; row-gap:8px}
+    .nav-right{flex-wrap:wrap; row-gap:6px}
+    .badge{font-size:11.5px; padding:4px 9px}
+    .langlink{font-size:12px; padding:5px 10px}
+  }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -179,7 +193,7 @@
       <p class="kicker"><i></i>A translator that gets what you mean</p>
       <h1>Your language, <span class="accent">in your pocket</span></h1>
       <p class="lede">A translator that understands Egyptian dialect, lets you pick the style and the tone, and explains every choice it makes.</p>
-      <p class="langs"><b>Four languages:</b> <span class="lg en">Arabic</span> · <span class="lg en">English</span> · <span class="lg en">German</span> · <span class="lg en">Spanish</span> <span>The source language is detected for you.</span></p>
+      <p class="langs"><b>Six languages:</b> <span class="lg en">Arabic</span> · <span class="lg en">English</span> · <span class="lg en">German</span> · <span class="lg en">Spanish</span> · <span class="lg en">French</span> · <span class="lg en">Italian</span> <span>The source language is detected for you.</span></p>
       <div class="cta-row">
         <a class="btn" id="getBtn" href="#download">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 20h14"/></svg>
@@ -193,11 +207,22 @@
       <div class="phone" aria-hidden="true">
         <div class="notch"></div>
         <div class="screen">
-          <video id="demo" poster="demo-poster.png" muted loop playsinline preload="none" width="600" height="846" aria-label="LinguaPro app demo">
+          <video id="demo" poster="demo-poster.png" muted loop playsinline preload="none" width="720" height="1560" aria-label="LinguaPro app demo">
             <source src="demo.mp4" type="video/mp4">
           </video>
         </div>
       </div>
+    </div>
+  </section>
+
+  <section class="trio">
+    <div class="trio-pic"><img src="trio-characters.jpg" width="1600" height="1600" loading="lazy" alt="Mohamed leaning on the L with his phone, Lingo perched on it, and Thina holding the book"></div>
+    <div>
+      <h2>Three of us in the app</h2>
+      <p><b>Lingo</b>, the green parrot: appears for you in Translate and Files.</p>
+      <p><b>Thina</b>: studies with you and cheers you on.</p>
+      <p><b>Mohamed</b>: you meet him in Friends and Settings, and he tells you if something is wrong.</p>
+      <p>And they talk to you about what is happening: a welcome, a tip, a correction when you slip, a celebration when you finish.</p>
     </div>
   </section>
 
@@ -228,6 +253,10 @@
       <figcaption><b>Saved and practice</b>Your saved words and practice, synced across your devices with your account.</figcaption>
     </figure>
     <figure class="shot-item">
+      <div class="frame"><img src="shots/en-3-dict.webp" width="1080" height="2340" loading="lazy" alt="The dictionary tab: the word, what it means and how to say it"></div>
+      <figcaption><b>Dictionary</b>A word in German, English, Spanish, French or Italian, what it means in Arabic, and how to say it.</figcaption>
+    </figure>
+    <figure class="shot-item">
       <div class="frame"><img src="shots/en-6-settings.webp" width="1080" height="2340" loading="lazy" alt="The settings screen in LinguaPro"></div>
       <figcaption><b>Settings</b>Language, support, privacy and data use.</figcaption>
     </figure>
@@ -240,10 +269,6 @@
 
   <section class="facts">
     <article class="fact">
-      <h3>There is no translate button</h3>
-      <p>You type, and it translates a second after you stop. The only buttons on that screen are "Retry" and "Save translation". Up to 5,000 characters at a time.</p>
-    </article>
-    <article class="fact">
       <h3>Seven styles, three modes</h3>
       <p>Seven styles, including everyday, legal and academic. The three modes are accurate, literal and professional. The style changes how the translation reads; the mode sets how closely it follows the source.</p>
     </article>
@@ -252,12 +277,28 @@
       <p>PDF, Word, txt, a photo from your phone gallery, or an audio file (mp3, wav or m4a), up to 10 MB. An audio file is transcribed first, in whatever language it is spoken, then translated. The Files tab also records: press record, speak, and the app transcribes and translates what you said. No share sheet. Translating files needs an account.</p>
     </article>
     <article class="fact">
+      <h3>A dictionary inside the app</h3>
+      <p>The dictionary tab takes a word in German, English, Spanish, French or Italian and tells you what it means in Arabic and how to say it. Each sense is on its own line, and you can hear the word in your phone's own voice, save it, and practise it.</p>
+    </article>
+    <article class="fact">
+      <h3>A level test in five languages</h3>
+      <p>A level test for German, English, Spanish, French and Italian. Thirty questions, and the difficulty moves with you: two right in a row take you up a level, two wrong in a row take you back. At the end it tells you your level and links to the official test of the body that certifies that language, so you can take the real one yourself.</p>
+    </article>
+    <article class="fact">
+      <h3>Friends and chat</h3>
+      <p>The Friends tab: add a friend with a code, send messages, photos, files and voice notes, set each other challenges, and see each other's study streak. Every chat has block and report, and a filter stops abusive words before they land.</p>
+    </article>
+    <article class="fact">
+      <h3>The app itself in six languages</h3>
+      <p>The interface comes in Arabic, English, German, Spanish, French and Italian, or Automatic to follow your phone.</p>
+    </article>
+    <article class="fact">
       <h3>Offline</h3>
-      <p>Offline it only covers the draft on your phone, and only if the offline packs are downloaded. Explanations, files and word details need a connection.</p>
+      <p>Offline it only covers the draft on your phone, and only if the offline packs are downloaded. The packs cover Arabic, English, German, Spanish, French and Italian. Explanations, files and word details need a connection.</p>
     </article>
     <article class="fact wide">
       <h3>One account for everything you save</h3>
-      <p>Saved words and translation history need sign-in, so they stay with you on any device. Translation itself works without an account.</p>
+      <p>Saved words and translation history need sign-in, so they stay with you on any device. Translation needs an account too: without signing in the app does not translate.</p>
     </article>
   </section>
 
@@ -272,7 +313,7 @@
       <p class="dl-note" id="dlRegion" hidden><strong>The app is not available for download in your country yet.</strong></p>
       <ul class="dl-facts">
         <li>The app is free, with no paid version.</li>
-        <li>About 51 MB (51,496,903 bytes).</li>
+        <li>About 53 MB (52,653,323 bytes).</li>
         <li>Android 7.0 or newer.</li>
         <li>Works on 32-bit and 64-bit phones.</li>
         <li>It installs from outside the store, so Play Protect may warn you during install. Choose "Install anyway" if you trust the file.</li>
