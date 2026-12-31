@@ -112,6 +112,7 @@
     transition:border-color .15s,background .15s;
   }
   .chip:hover{border-color:var(--emerald-dark);background:var(--panel2)}
+  .tts-loading{opacity:.45;pointer-events:none}
   .chip.on{border-color:var(--emerald);background:rgba(58,201,148,.16);color:var(--emerald);font-weight:700}
   .chip svg{width:16px;height:16px;color:var(--emerald)}
   .composer{
@@ -614,7 +615,7 @@ const wait = ms => new Promise(r => setTimeout(r, ms));
 
 function wireActions(root){
   root.querySelectorAll("[data-speak]").forEach(btn=>{
-    btn.onclick = ()=> speak(btn.dataset.speak);
+    btn.onclick = ()=> speak(btn.dataset.speak, btn);
   });
   root.querySelectorAll("[data-act]").forEach(btn=>{
     btn.onclick = ()=>{
@@ -625,7 +626,7 @@ function wireActions(root){
         flash(label, a.copied, a.copy);
       } else if (btn.dataset.act === "listen"){
         const ex = root.querySelector("[data-speak]");
-        speak(ex ? ex.dataset.speak : ((root.querySelector(".de") || {}).textContent || root.innerText.split("\n")[0]));
+        speak(ex ? ex.dataset.speak : ((root.querySelector(".de") || {}).textContent || root.innerText.split("\n")[0]), btn);
       }
     };
   });
@@ -655,9 +656,13 @@ function detectLang(text){
   if (/[äöüßÄÖÜ]|(ich|und|die|das|der|ist|nicht|ein|eine|mit|für|auf|gern|bitte|danke|habe|haben|sein)/i.test(text)) return "de-DE";
   return lang === "en" ? "en-US" : "de-DE";
 }
-function speak(text){
+/* Neural voice first (Gemini TTS via the tts Edge Function): real,
+   clear, correct pronunciation, same on every phone. Browser voices
+   are only a fallback when logged out or the function fails. */
+const ttsCache = new Map(); /* text -> object URL, repeat taps are free */
+let ttsAudio = null;
+function browserSpeak(text){
   try{
-    text = (text || "").trim(); if (!text) return;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = detectLang(text);
     const v = pickVoice(u.lang);
@@ -665,6 +670,35 @@ function speak(text){
     u.rate = 0.95;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
   }catch(e){/* speech is optional */}
+}
+async function speak(text, btn){
+  text = (text || "").trim(); if (!text) return;
+  if (ttsAudio){ ttsAudio.pause(); ttsAudio = null; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  const langCode = detectLang(text).slice(0,2);
+  const cacheKey = langCode + "\n" + text;
+  const play = url => { ttsAudio = new Audio(url); ttsAudio.play().catch(()=>browserSpeak(text)); };
+  if (ttsCache.has(cacheKey)){ play(ttsCache.get(cacheKey)); return; }
+  const token = (typeof session !== "undefined" && session && session.access_token) || "";
+  if (!token){ browserSpeak(text); return; }
+  if (btn){ btn.disabled = true; btn.classList.add("tts-loading"); }
+  try{
+    const res = await fetch(SUPABASE_URL + "/functions/v1/tts", {
+      method: "POST",
+      headers: {"Content-Type": "application/json",
+                "Authorization": "Bearer " + token},
+      body: JSON.stringify({text, lang: langCode,
+        requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()))})
+    });
+    if (!res.ok) throw new Error("tts " + res.status);
+    const url = URL.createObjectURL(await res.blob());
+    ttsCache.set(cacheKey, url);
+    play(url);
+  }catch(e){
+    browserSpeak(text);
+  }finally{
+    if (btn){ btn.disabled = false; btn.classList.remove("tts-loading"); }
+  }
 }
 
 
