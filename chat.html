@@ -1127,13 +1127,17 @@ async function restoreSession(){
       if (await ensureFreshToken()){
         const user = await fetchUser(session.access_token);
         if (user){
+          /* Keep the saved name (the app name once loadAppName ran);
+             metadata full_name must not overwrite it. loadAppName
+             below refreshes it from friend_profiles. */
           session.user = {id:user.id, email:user.email || session.user.email,
-            name:(user.user_metadata &&
-              (user.user_metadata.full_name || user.user_metadata.name)) ||
-              session.user.name};
+            name:session.user.name ||
+              (user.user_metadata &&
+              (user.user_metadata.full_name || user.user_metadata.name)) || ""};
           saveSession();
         }
         renderAccount(); updateProofNote();
+        loadConversations(); loadUsage(); loadAppName();
         return true;
       }
     }
@@ -1620,6 +1624,7 @@ function openDrawer(o){
 $("menuBtn").onclick = ()=>{
   openDrawer(true);
   if (session && convLoadedFor !== session.user.id){ loadConversations(); loadUsage(); }
+  if (session) loadAppName();
 };
 overlay.onclick = ()=> openDrawer(false);
 function newChat(){
