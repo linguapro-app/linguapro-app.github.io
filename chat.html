@@ -115,7 +115,9 @@
     transition:border-color .15s,background .15s;
   }
   .chip:hover{border-color:var(--emerald-dark);background:var(--panel2)}
-  .tts-loading{opacity:.45;pointer-events:none}
+  .tts-loading{opacity:.55}
+  .actions button.tts-playing{color:var(--emerald);font-weight:700}
+  .speak-btn.tts-playing{color:var(--emerald)}
   .chip.on{border-color:var(--emerald);background:rgba(58,201,148,.16);color:var(--emerald);font-weight:700}
   .chip svg{width:16px;height:16px;color:var(--emerald)}
   .composer{
@@ -195,13 +197,34 @@
     font-weight:700;border-radius:14px;padding:12px 14px;margin-bottom:14px;width:100%;
   }
   .drawer .new-chat svg{width:19px;height:19px}
+  #chatList{overflow-y:auto;min-height:0;flex:0 1 auto}
   .chat-item{
-    text-align:start;width:100%;padding:11px 12px;border-radius:12px;line-height:1.5;
+    display:flex;align-items:center;gap:2px;width:100%;
+    padding:4px;border-radius:12px;line-height:1.5;
   }
   .chat-item:hover{background:var(--panel)}
   .chat-item.active{background:var(--panel2)}
+  .chat-open{flex:1;min-width:0;text-align:start;padding:7px 8px;border-radius:9px}
   .chat-item .t{font-size:15px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .chat-item .d{font-size:12px;color:var(--faint)}
+  .chat-del{flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;color:var(--faint)}
+  .chat-del svg{width:16px;height:16px}
+  .chat-del:hover{color:var(--danger);background:var(--panel)}
+  .drawer-empty{font-size:13.5px;color:var(--faint);padding:6px 10px 12px;line-height:1.7}
+  .account-panel{
+    margin:8px 4px 4px;padding:12px;background:var(--panel);
+    border:1px solid var(--border);border-radius:14px;
+    font-size:13.5px;line-height:1.8;color:var(--muted);
+  }
+  .account-panel[hidden]{display:none}
+  .account-panel .row{display:flex;justify-content:space-between;gap:12px;padding:2px 0}
+  .account-panel .row b{color:var(--text);font-weight:600;text-align:end;word-break:break-all}
+  .account-panel p{margin:0 0 8px}
+  .account-panel p:last-child{margin-bottom:0}
+  .panel-danger{
+    width:100%;margin-top:8px;padding:10px;border-radius:11px;
+    border:1px solid var(--danger);color:var(--danger);font-size:14px;font-weight:600;
+  }
   .drawer .spacer{flex:1}
   /* account block at drawer bottom; options expand inside it */
   .account{border-top:1px solid var(--border);padding-top:12px;margin-top:10px}
@@ -242,7 +265,7 @@
   .account-demo{font-size:12px;color:var(--faint);padding:6px 8px 2px;min-height:18px}
   .usage{padding:10px 8px 4px;font-size:13px;color:var(--muted)}
   .usage .bar{height:6px;background:var(--panel);border-radius:99px;margin-top:8px;overflow:hidden}
-  .usage .bar i{display:block;height:100%;width:34%;background:var(--emerald);border-radius:99px}
+  .usage .bar i{display:block;height:100%;width:0;transition:width .3s;background:var(--emerald);border-radius:99px}
   @media (max-width:560px){
     .msg-user{max-width:88%}
     main{padding:16px 14px 8px}
@@ -341,7 +364,7 @@
     <div class="account-options" id="accountOptions" hidden>
       <div class="usage">
         <span id="usageLabel"></span>
-        <div class="bar"><i></i></div>
+        <div class="bar"><i id="usageBarFill"></i></div>
       </div>
       <div class="opt-label" id="languageLabel"></div>
       <div class="lang-switch">
@@ -369,6 +392,7 @@
         <span id="logoutLabel"></span>
       </button>
       <div class="account-demo" id="accountDemoNote"></div>
+      <div class="account-panel" id="accountPanel" hidden></div>
     </div>
   </div>
 </aside>
@@ -398,17 +422,26 @@ const I18N = {
     placeholder:"اكتب رسالتك هنا…",
     disclaimer:"قد يخطئ أحيانًا، تحقق من المعلومات المهمة.",
     newChat:"محادثة جديدة", oldChats:"المحادثات السابقة", settings:"الإعدادات",
-    usage:"استخدامك اليومي: 17 من 50 رسالة",
+    usage:"استخدامك اليومي: 0 من 100 رسالة",
+    noChats:"لسه مفيش محادثات محفوظة. ابدأ أول محادثة وهتلاقيها هنا.",
+    deleteChat:"مسح المحادثة", confirmDelete:"تمسح المحادثة دي؟ مش هترجع.",
     account:{name:"محمد", initial:"م", plan:"مجاني", language:"لغة الواجهة",
       profile:"الملف الشخصي", accountSettings:"إعدادات الحساب", help:"المساعدة", logout:"تسجيل الخروج",
-      demo:"دي بروفة — خيارات الحساب هنا للعرض بس"},
+      demo:"دي بروفة — خيارات الحساب هنا للعرض بس",
+      nameLabel:"الاسم", emailLabel:"الإيميل", planLabel:"الخطة",
+      limitNote:"حدك اليومي 100 رسالة، وبيتجدد كل يوم.",
+      clearChats:"مسح كل المحادثات",
+      confirmClear:"متأكد؟ كل محادثاتك المحفوظة هتتمسح ومش هترجع.",
+      helpText:["فعّل وضع من الأزرار اللي تحت (ترجم، اشرحها ببساطة، صححلي، اتكلم معايا) وبعدين اكتب رسالتك، أو اسأل على طول من غير وضع.",
+        "زرار الاستماع بيقرا الرد كله، وسماعة المثال بتقرا الجملة لوحدها.",
+        "محادثاتك بتتحفظ في حسابك وتقدر ترجعلها من القائمة اللي على الجنب."]},
     chips:[
       {id:"translate", label:"ترجم"},
       {id:"explain",   label:"اشرحها ببساطة"},
       {id:"correct",   label:"صححلي"},
       {id:"talk",      label:"اتكلم معايا"}
     ],
-    actions:{copy:"نسخ", listen:"استماع", copied:"اتنسخ ✓",},
+    actions:{copy:"نسخ", listen:"استماع", stop:"إيقاف", copied:"اتنسخ ✓",},
     chats:[
       {t:"الفرق بين Perfekt و Präteritum", d:"الآن"},
       {t:"محادثة ألماني — طلب طعام", d:"أمس"},
@@ -435,17 +468,26 @@ const I18N = {
     placeholder:"Write your message…",
     disclaimer:"It can make mistakes sometimes — verify important information.",
     newChat:"New chat", oldChats:"Previous chats", settings:"Settings",
-    usage:"Daily usage: 17 of 50 messages",
+    usage:"Daily usage: 0 of 100 messages",
+    noChats:"No saved chats yet. Start your first chat and it will appear here.",
+    deleteChat:"Delete chat", confirmDelete:"Delete this conversation? It cannot be undone.",
     account:{name:"Mohammed", initial:"M", plan:"Free", language:"Interface language",
       profile:"Profile", accountSettings:"Account settings", help:"Help", logout:"Log out",
-      demo:"Proof only — account options here are simulated"},
+      demo:"Proof only — account options here are simulated",
+      nameLabel:"Name", emailLabel:"Email", planLabel:"Plan",
+      limitNote:"Your daily limit is 100 messages, renewed every day.",
+      clearChats:"Delete all conversations",
+      confirmClear:"Are you sure? All your saved conversations will be deleted for good.",
+      helpText:["Turn on a mode below (Translate, Explain simply, Correct me, Talk with me) then write your message, or just ask directly.",
+        "The Listen button reads the whole reply; the example speaker reads just that sentence.",
+        "Your conversations are saved to your account and listed in the side drawer."]},
     chips:[
       {id:"translate", label:"Translate"},
       {id:"explain",   label:"Explain simply"},
       {id:"correct",   label:"Correct me"},
       {id:"talk",      label:"Talk with me"}
     ],
-    actions:{copy:"Copy", listen:"Listen", copied:"Copied ✓",},
+    actions:{copy:"Copy", listen:"Listen", stop:"Stop", copied:"Copied ✓",},
     chats:[
       {t:"Perfekt vs Präteritum", d:"Now"},
       {t:"German conversation — ordering food", d:"Yesterday"},
@@ -633,8 +675,10 @@ function wireActions(root){
         if (navigator.clipboard) navigator.clipboard.writeText(text).catch(()=>{});
         flash(label, a.copied, a.copy);
       } else if (btn.dataset.act === "listen"){
-        const ex = root.querySelector("[data-speak]");
-        speak(ex ? ex.dataset.speak : ((root.querySelector(".de") || {}).textContent || root.innerText.split("\n")[0]), btn);
+        /* Whole reply, every part in order (Arabic explanation, example
+           sentence in its own language, translation). The example-box
+           speaker below stays sentence-only. */
+        speakSegments(replySegments(root), btn);
       }
     };
   });
@@ -666,47 +710,189 @@ function detectLang(text){
 }
 /* Neural voice first (Gemini TTS via the tts Edge Function): real,
    clear, correct pronunciation, same on every phone. Browser voices
-   are only a fallback when logged out or the function fails. */
-const ttsCache = new Map(); /* text -> object URL, repeat taps are free */
-let ttsAudio = null;
-function browserSpeak(text){
-  try{
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = detectLang(text);
-    const v = pickVoice(u.lang);
-    if (v){ u.voice = v; u.lang = v.lang; }
-    u.rate = 0.95;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
-  }catch(e){/* speech is optional */}
+   are only a fallback when logged out or the function fails.
+   Reply listen reads the WHOLE reply: it is split into language
+   segments (Arabic explanation ar-EG, foreign sentence in its own
+   language, translation), each generated by the neural voice and
+   played in order, next segment prefetched while one plays. A second
+   tap on the same button stops. The example-box speaker reads only
+   that one sentence. */
+const ttsCache = new Map(); /* mode+lang+text -> object URL */
+let ttsAudio = null, speakSeq = 0, activeSpeakBtn = null;
+
+function cleanSpeakText(t){
+  return (t || "")
+    .replace(/[\u{1F000}-\u{1FAFF}\u2600-\u27BF\uFE0F]/gu, " ")
+    .replace(/\s+/g, " ").trim();
 }
-async function speak(text, btn){
-  text = (text || "").trim(); if (!text) return;
+function detectForeign(text){
+  const t = " " + text.toLowerCase() + " ";
+  if (/[äöüß]|\b(ich|und|die|das|der|den|ist|nicht|ein|eine|einen|mit|für|auf|gern|bitte|danke|habe|haben|sein|guten|morgen|ja|nein|wie|geht|heute|gestern)\b/.test(t)) return "de";
+  if (/[ñ¿¡]|\b(gracias|hola|buenos|por favor|el|la|los|las|una|quiero)\b/.test(t)) return "es";
+  if (/[çàèê]|\b(merci|bonjour|je|vous|avec|pour|est|les|des)\b/.test(t)) return "fr";
+  if (/\b(grazie|ciao|buongiorno|per favore|il|lo|gli|sono)\b/.test(t)) return "it";
+  if (/\b(the|is|are|you|please|thank|thanks|hello|good|morning|i|we|this|that|with|for)\b/.test(t)) return "en";
+  return lang === "en" ? "en" : "de";
+}
+function segmentLang(text){
+  const ar = (text.match(/[؀-ۿ]/g) || []).length;
+  const latin = (text.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+  if (ar > 0 && ar * 2 >= latin) return "ar";
+  if (latin > 0) return detectForeign(text);
+  return lang === "en" ? "en" : "ar";
+}
+function chunkText(text, max){
+  if (text.length <= max) return [text];
+  const sentences = text.match(/[^.!?؟…]+[.!?؟…]*/g) || [text];
+  const chunks = []; let cur = "";
+  for (const sent of sentences){
+    let piece = sent.trim(); if (!piece) continue;
+    while (piece.length > max){
+      let cut = piece.lastIndexOf(" ", max);
+      if (cut < max / 2) cut = max;
+      if (cur){ chunks.push(cur); cur = ""; }
+      chunks.push(piece.slice(0, cut).trim());
+      piece = piece.slice(cut).trim();
+    }
+    if (cur && (cur.length + 1 + piece.length) > max){ chunks.push(cur); cur = piece; }
+    else cur = cur ? cur + " " + piece : piece;
+  }
+  if (cur) chunks.push(cur);
+  return chunks.filter(Boolean);
+}
+function replySegments(root){
+  const raw = [];
+  const push = (text, hint) => {
+    text = cleanSpeakText(text);
+    if (text) raw.push({text, lang: hint || segmentLang(text)});
+  };
+  const uiLang = () => lang === "en" ? "en" : "ar";
+  (function walk(node){
+    for (const child of node.children){
+      if (child.classList.contains("actions")) continue;
+      if (child.classList.contains("example-box")){
+        const sent = child.querySelector(".sent");
+        const trans = child.querySelector(".trans");
+        if (sent) push(sent.textContent, detectForeign(sent.textContent));
+        if (trans) push(trans.textContent, uiLang());
+        continue;
+      }
+      if (child.classList.contains("correction")){
+        const head = child.querySelector(".head");
+        const wrong = child.querySelector(".wrong");
+        const right = child.querySelector(".right");
+        const why = child.querySelector(".why");
+        if (head) push(head.textContent, uiLang());
+        if (wrong) push(wrong.textContent, detectForeign(wrong.textContent));
+        if (right) push(right.textContent, detectForeign(right.textContent));
+        if (why) push(why.textContent, uiLang());
+        continue;
+      }
+      if (child.tagName === "P" || child.tagName === "LI"){
+        push(child.textContent,
+             child.classList.contains("de") ? detectForeign(child.textContent)
+             : child.classList.contains("tr") ? uiLang() : null);
+        continue;
+      }
+      walk(child);
+    }
+  })(root);
+  /* Merge neighbours in the same language, then chunk long parts. */
+  const merged = [];
+  for (const seg of raw){
+    const last = merged[merged.length - 1];
+    if (last && last.lang === seg.lang){
+      last.text += (/[.!?؟…:]$/.test(last.text) ? " " : ". ") + seg.text;
+    } else merged.push({...seg});
+  }
+  const out = [];
+  for (const seg of merged)
+    for (const piece of chunkText(seg.text, 380))
+      out.push({text: piece, lang: seg.lang, mode: "reply"});
+  return out;
+}
+function setSpeakState(btn, state){
+  if (!btn) return;
+  btn.classList.toggle("tts-loading", state === "loading");
+  btn.classList.toggle("tts-playing", state === "playing");
+  const label = btn.querySelector("span");
+  if (label && btn.dataset.act === "listen")
+    label.textContent = state ? I18N[lang].actions.stop : I18N[lang].actions.listen;
+}
+function stopSpeaking(){
+  speakSeq++;
   if (ttsAudio){ ttsAudio.pause(); ttsAudio = null; }
   if ("speechSynthesis" in window) speechSynthesis.cancel();
-  const langCode = detectLang(text).slice(0,2);
-  const cacheKey = langCode + "\n" + text;
-  const play = url => { ttsAudio = new Audio(url); ttsAudio.play().catch(()=>browserSpeak(text)); };
-  if (ttsCache.has(cacheKey)){ play(ttsCache.get(cacheKey)); return; }
-  const token = (typeof session !== "undefined" && session && session.access_token) || "";
-  if (!token){ browserSpeak(text); return; }
-  if (btn){ btn.disabled = true; btn.classList.add("tts-loading"); }
+  setSpeakState(activeSpeakBtn, null);
+  activeSpeakBtn = null;
+}
+function browserSpeakSegment(seg){
+  return new Promise(resolve => {
+    try{
+      const u = new SpeechSynthesisUtterance(seg.text);
+      u.lang = {ar:"ar-EG", de:"de-DE", en:"en-US", es:"es-ES", fr:"fr-FR", it:"it-IT"}[seg.lang] || "ar-EG";
+      const v = pickVoice(u.lang);
+      if (v){ u.voice = v; u.lang = v.lang; }
+      u.rate = 0.95;
+      u.onend = u.onerror = () => resolve();
+      speechSynthesis.speak(u);
+    }catch(e){ resolve(); }
+  });
+}
+async function fetchTts(seg, token){
+  const cacheKey = seg.mode + "\n" + seg.lang + "\n" + seg.text;
+  if (ttsCache.has(cacheKey)) return ttsCache.get(cacheKey);
+  const res = await fetch(SUPABASE_URL + "/functions/v1/tts", {
+    method: "POST",
+    headers: {"Content-Type": "application/json",
+              "Authorization": "Bearer " + token},
+    body: JSON.stringify({text: seg.text, lang: seg.lang, mode: seg.mode,
+      requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()))})
+  });
+  if (!res.ok) throw new Error("tts " + res.status);
+  const url = URL.createObjectURL(await res.blob());
+  ttsCache.set(cacheKey, url);
+  return url;
+}
+function playUrl(url){
+  return new Promise(resolve => {
+    ttsAudio = new Audio(url);
+    ttsAudio.onended = ttsAudio.onerror = () => resolve();
+    ttsAudio.play().catch(() => resolve());
+  });
+}
+async function speakSegments(segments, btn){
+  segments = (segments || []).filter(sg => sg.text);
+  if (!segments.length) return;
+  if (activeSpeakBtn === btn){ stopSpeaking(); return; } /* second tap stops */
+  stopSpeaking();
+  const seq = ++speakSeq;
+  activeSpeakBtn = btn;
+  setSpeakState(btn, "loading");
+  let token = "";
   try{
-    const res = await fetch(SUPABASE_URL + "/functions/v1/tts", {
-      method: "POST",
-      headers: {"Content-Type": "application/json",
-                "Authorization": "Bearer " + token},
-      body: JSON.stringify({text, lang: langCode,
-        requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()))})
-    });
-    if (!res.ok) throw new Error("tts " + res.status);
-    const url = URL.createObjectURL(await res.blob());
-    ttsCache.set(cacheKey, url);
-    play(url);
-  }catch(e){
-    browserSpeak(text);
-  }finally{
-    if (btn){ btn.disabled = false; btn.classList.remove("tts-loading"); }
+    if (typeof ensureFreshToken === "function") await ensureFreshToken();
+    token = (typeof session !== "undefined" && session && session.access_token) || "";
+  }catch(e){ token = ""; }
+  if (seq !== speakSeq) return;
+  let nextFetch = token ? fetchTts(segments[0], token).catch(() => null) : null;
+  for (let i = 0; i < segments.length; i++){
+    const url = nextFetch ? await nextFetch : null;
+    if (seq !== speakSeq) return;
+    nextFetch = (token && i + 1 < segments.length)
+      ? fetchTts(segments[i + 1], token).catch(() => null) : null;
+    setSpeakState(btn, "playing");
+    if (url) await playUrl(url);
+    else await browserSpeakSegment(segments[i]);
+    if (seq !== speakSeq) return;
   }
+  setSpeakState(btn, null);
+  if (activeSpeakBtn === btn) activeSpeakBtn = null;
+}
+/* Example-box speaker: that one sentence only. */
+function speak(text, btn){
+  text = cleanSpeakText(text); if (!text) return;
+  speakSegments([{text, lang: detectForeign(text), mode: "sentence"}], btn);
 }
 
 
@@ -769,6 +955,7 @@ async function adoptSession(data){
         (user.user_metadata.full_name || user.user_metadata.name)) || ""}
   };
   saveSession(); renderAccount(); updateProofNote();
+  loadConversations(); loadUsage(); loadAppName();
   return true;
 }
 async function refreshSession(){
@@ -823,6 +1010,10 @@ async function logout(){
     catch(e){}
   }
   session = null; saveSession(); renderAccount(); updateProofNote();
+  conversations = []; currentConvId = null; usageUsed = null; openPanel = "";
+  history = []; wrap.innerHTML = "";
+  renderChatList(); renderUsage(); renderPanel();
+  streamReply([{p: I18N[lang].welcome}]);
   openDrawer(false); showLogin(true);
 }
 function showLogin(show){
@@ -918,6 +1109,136 @@ function updateProofNote(){
 
 let history = [];
 let activeMode = "";
+
+/* ---------- saved conversations + usage (real, per account) ---------- */
+const DAILY_LIMIT = 100;
+let conversations = [];   /* [{id, title, updated_at}] newest first */
+let currentConvId = null;
+let convLoadedFor = null;
+let usageUsed = null;
+
+async function restFetch(path, opts = {}){
+  if (!session || !(await ensureFreshToken())) return null;
+  try {
+    return await fetch(SUPABASE_URL + "/rest/v1" + path, {
+      method: opts.method || "GET",
+      headers: Object.assign({
+        "apikey": SUPABASE_ANON_KEY,
+        "Authorization": "Bearer " + session.access_token,
+        "Content-Type": "application/json"
+      }, opts.headers || {}),
+      body: opts.body ? JSON.stringify(opts.body) : undefined
+    });
+  } catch (e) { return null; }
+}
+async function loadConversations(){
+  if (!session){ conversations = []; currentConvId = null; convLoadedFor = null; renderChatList(); return; }
+  const res = await restFetch("/chat_conversations?select=id,title,updated_at&order=updated_at.desc&limit=50");
+  if (res && res.ok){ conversations = await res.json(); convLoadedFor = session.user.id; }
+  renderChatList();
+}
+async function persistExchange(text, full){
+  if (!session) return;
+  try {
+    if (!currentConvId){
+      const title = text.replace(/\s+/g, " ").trim().slice(0, 60);
+      const res = await restFetch("/chat_conversations", {
+        method: "POST", headers: {Prefer: "return=representation"}, body: {title}});
+      if (!res || !res.ok) return;
+      const rows = await res.json();
+      currentConvId = rows[0].id;
+      conversations.unshift({id: currentConvId, title, updated_at: new Date().toISOString()});
+    }
+    await restFetch("/chat_messages", {method: "POST", body: [
+      {conversation_id: currentConvId, role: "user", content: text},
+      {conversation_id: currentConvId, role: "assistant", content: full}
+    ]});
+    const nowIso = new Date().toISOString();
+    await restFetch(`/chat_conversations?id=eq.${currentConvId}`,
+      {method: "PATCH", body: {updated_at: nowIso}});
+    const c = conversations.find(x => x.id === currentConvId);
+    if (c){
+      c.updated_at = nowIso;
+      conversations.sort((a, b) => b.updated_at.localeCompare(a.updated_at));
+    }
+    renderChatList();
+  } catch (e) { /* saving must never break the chat */ }
+}
+async function openConversation(id){
+  if (busy || id === currentConvId){ openDrawer(false); return; }
+  const res = await restFetch(
+    `/chat_messages?select=role,content&conversation_id=eq.${id}&order=id.asc&limit=200`);
+  if (!res || !res.ok) return;
+  const msgs = await res.json();
+  currentConvId = id;
+  history = msgs.map(m => ({role: m.role, content: m.content}));
+  wrap.innerHTML = "";
+  for (const m of msgs){
+    if (m.role === "user"){ addUser(m.content); continue; }
+    const el = document.createElement("div");
+    el.className = "msg-ai";
+    el.innerHTML = renderLite(m.content);
+    const act = document.createElement("div");
+    act.innerHTML = actionsHTML();
+    el.appendChild(act.firstElementChild);
+    wrap.appendChild(el); wireActions(el);
+  }
+  if (!msgs.length) streamReply([{p: I18N[lang].welcome}]);
+  renderChatList(); openDrawer(false); scrollDown();
+}
+async function deleteConversation(id){
+  if (!confirm(I18N[lang].confirmDelete)) return;
+  const res = await restFetch(`/chat_conversations?id=eq.${id}`, {method: "DELETE"});
+  if (!res || !res.ok) return;
+  conversations = conversations.filter(c => c.id !== id);
+  if (currentConvId === id){
+    currentConvId = null; history = []; wrap.innerHTML = "";
+    streamReply([{p: I18N[lang].welcome}]);
+  }
+  renderChatList();
+}
+function convDate(iso){
+  const d = new Date(iso), now = new Date();
+  const yest = new Date(now); yest.setDate(now.getDate() - 1);
+  if (d.toDateString() === now.toDateString())
+    return d.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en",
+      {hour: "numeric", minute: "2-digit"});
+  if (d.toDateString() === yest.toDateString())
+    return lang === "ar" ? "أمس" : "Yesterday";
+  return d.toLocaleDateString(lang === "ar" ? "ar-EG" : "en",
+    {day: "numeric", month: "short"});
+}
+function renderUsage(){
+  const used = usageUsed == null ? 0 : usageUsed;
+  $("usageLabel").textContent = lang === "ar"
+    ? `استخدامك اليومي: ${used} من ${DAILY_LIMIT} رسالة`
+    : `Daily usage: ${used} of ${DAILY_LIMIT} messages`;
+  const bar = $("usageBarFill");
+  if (bar) bar.style.width = Math.min(100, used / DAILY_LIMIT * 100) + "%";
+}
+async function loadAppName(){
+  /* The name shown in the app lives in friend_profiles.name; metadata
+     name is the fallback, then the email prefix (renderAccount). */
+  if (!session) return;
+  const res = await restFetch(
+    `/friend_profiles?select=name&user_id=eq.${session.user.id}`);
+  if (!res || !res.ok) return;
+  const rows = await res.json();
+  const name = rows && rows[0] && (rows[0].name || "").trim();
+  if (name && name !== session.user.name){
+    session.user.name = name;
+    saveSession(); renderAccount(); renderPanel();
+  }
+}
+async function loadUsage(){
+  if (!session){ usageUsed = null; renderUsage(); return; }
+  const res = await restFetch("/rpc/chat_my_usage", {method: "POST", body: {}});
+  if (res && res.ok){
+    const v = await res.json();
+    if (typeof v === "number") usageUsed = v;
+  }
+  renderUsage();
+}
 
 function renderLite(text){
   const parts = text.split(/:::example\s*\n?([\s\S]*?)(?:\n:::|$)/g);
@@ -1017,9 +1338,7 @@ async function streamReal(text, action){
         el.innerHTML = renderLite(full);
         scrollDown();
       } else if (data.done && data.usage){
-        $("usageLabel").textContent = lang === "ar"
-          ? `استخدامك اليومي: ${data.usage.used} من ${data.usage.limit} رسالة`
-          : `Daily usage: ${data.usage.used} of ${data.usage.limit} messages`;
+        usageUsed = data.usage.used; renderUsage();
       } else if (data.error){
         failed = true;
       }
@@ -1032,6 +1351,7 @@ async function streamReal(text, action){
   } else {
     el.innerHTML = renderLite(full);
     history.push({role:"user", content:text}, {role:"assistant", content:full});
+    persistExchange(text, full);
     const act = document.createElement("div");
     act.innerHTML = actionsHTML();
     el.appendChild(act.firstElementChild);
@@ -1072,10 +1392,14 @@ function openDrawer(o){
   overlay.classList.toggle("open", o);
   drawer.setAttribute("aria-hidden", String(!o));
 }
-$("menuBtn").onclick = ()=> openDrawer(true);
+$("menuBtn").onclick = ()=>{
+  openDrawer(true);
+  if (session && convLoadedFor !== session.user.id){ loadConversations(); loadUsage(); }
+};
 overlay.onclick = ()=> openDrawer(false);
 function newChat(){
-  history = []; activeMode = ""; renderChips();
+  history = []; activeMode = ""; currentConvId = null;
+  renderChips(); renderChatList();
   wrap.innerHTML = "";
   openDrawer(false);
   streamReply([{p: I18N[lang].welcome}]);
@@ -1098,14 +1422,37 @@ function renderChips(){
   });
 }
 function renderChatList(){
-  $("chatList").innerHTML = I18N[lang].chats.map((c,i)=>
-    `<button class="chat-item${i===0?" active":""}"><span class="t" dir="auto">${c.t}</span><span class="d">${c.d}</span></button>`).join("");
-  $("chatList").querySelectorAll(".chat-item").forEach(b=>{
-    b.onclick = ()=>{ openDrawer(false); };
+  const list = $("chatList");
+  if (!session){
+    /* simulation: demo entries, clearly not saved anywhere */
+    list.innerHTML = I18N[lang].chats.map((c,i)=>
+      `<div class="chat-item${i===0?" active":""}"><button class="chat-open"><span class="t" dir="auto">${esc(c.t)}</span><span class="d">${esc(c.d)}</span></button></div>`).join("");
+    list.querySelectorAll(".chat-open").forEach(b=>{
+      b.onclick = ()=>{ openDrawer(false); };
+    });
+    return;
+  }
+  if (!conversations.length){
+    list.innerHTML = `<div class="drawer-empty">${esc(I18N[lang].noChats)}</div>`;
+    return;
+  }
+  const trash = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15M10 11v6M14 11v6"/></svg>';
+  list.innerHTML = conversations.map(c =>
+    `<div class="chat-item${c.id===currentConvId?" active":""}">` +
+    `<button class="chat-open" data-open="${c.id}"><span class="t" dir="auto">${esc(c.title)}</span>` +
+    `<span class="d">${esc(convDate(c.updated_at))}</span></button>` +
+    `<button class="chat-del" data-del="${c.id}" aria-label="${esc(I18N[lang].deleteChat)}">${trash}</button></div>`
+  ).join("");
+  list.querySelectorAll("[data-open]").forEach(b=>{
+    b.onclick = ()=> openConversation(b.dataset.open);
+  });
+  list.querySelectorAll("[data-del]").forEach(b=>{
+    b.onclick = ()=> deleteConversation(b.dataset.del);
   });
 }
 function setLang(next){
   lang = next;
+  try { localStorage.setItem("lp_chat_lang", lang); } catch (e) {}
   const t = I18N[lang];
   document.documentElement.lang = t.lang;
   document.documentElement.dir = t.dir;
@@ -1114,7 +1461,7 @@ function setLang(next){
   $("disclaimer").textContent = t.disclaimer;
   $("drawerNewLabel").textContent = t.newChat;
   $("drawerTitle").textContent = t.oldChats;
-  $("usageLabel").textContent = t.usage;
+  renderUsage(); renderPanel();
   $("loginSub").textContent = t.auth.sub;
   $("googleLabel").textContent = t.auth.google;
   $("loginOr").textContent = t.auth.or;
@@ -1123,10 +1470,10 @@ function setLang(next){
   $("codeInput").placeholder = t.auth.codePh;
   $("verifyCodeBtn").textContent = t.auth.verify;
   $("backToEmailBtn").textContent = t.auth.back;
-  $("guestBtn").textContent = t.auth.guest;
   $("passwordToggle").textContent = t.auth.passwordToggle;
   $("passwordInput").placeholder = t.auth.passwordPh;
   $("passwordBtn").textContent = t.auth.passwordBtn;
+  $("guestBtn").textContent = t.auth.guest;
   $("loginOptLabel").textContent = t.auth.login;
   renderAccount();
   $("planLabel").textContent = t.account.plan;
@@ -1151,20 +1498,56 @@ $("accountToggle").onclick = ()=>{
   block.classList.toggle("open", open);
   $("accountToggle").setAttribute("aria-expanded", String(open));
 };
+let openPanel = "";
+function renderPanel(){
+  const panel = $("accountPanel");
+  if (!openPanel){ panel.hidden = true; panel.innerHTML = ""; return; }
+  const t = I18N[lang], a = t.account;
+  const row = (k, v) => `<div class="row"><span>${esc(k)}</span><b dir="auto">${esc(v)}</b></div>`;
+  let html = "";
+  if (openPanel === "profile"){
+    html = session
+      ? row(a.nameLabel, session.user.name || session.user.email.split("@")[0]) +
+        row(a.emailLabel, session.user.email) +
+        row(a.planLabel, a.plan)
+      : `<p>${esc(t.auth.guestEmail)}</p>`;
+  } else if (openPanel === "settings"){
+    html = `<p>${esc(a.limitNote)}</p>` +
+      (session
+        ? `<button class="panel-danger" id="clearChatsBtn">${esc(a.clearChats)}</button>`
+        : `<p>${esc(t.auth.guestEmail)}</p>`);
+  } else if (openPanel === "help"){
+    html = a.helpText.map(p => `<p>${esc(p)}</p>`).join("");
+  }
+  panel.innerHTML = html;
+  panel.hidden = false;
+  const clearBtn = $("clearChatsBtn");
+  if (clearBtn) clearBtn.onclick = async ()=>{
+    if (!confirm(a.confirmClear)) return;
+    const res = await restFetch(
+      `/chat_conversations?user_id=eq.${session.user.id}`, {method: "DELETE"});
+    if (!res || !res.ok) return;
+    conversations = []; currentConvId = null; history = [];
+    wrap.innerHTML = "";
+    renderChatList();
+    streamReply([{p: I18N[lang].welcome}]);
+  };
+}
 document.querySelectorAll("[data-account-opt]").forEach(btn=>{
   btn.onclick = ()=>{
-    if (btn.dataset.accountOpt === "logout"){ logout(); return; }
-    $("accountDemoNote").textContent = session
-      ? session.user.email : I18N[lang].account.demo;
+    const opt = btn.dataset.accountOpt;
+    if (opt === "logout"){ logout(); return; }
+    openPanel = openPanel === opt ? "" : opt;
+    renderPanel();
   };
 });
 
-setLang("ar");
+setLang(localStorage.getItem("lp_chat_lang") === "en" ? "en" : "ar");
 wireLogin();
 restoreSession().then(loggedIn => {
   if (!loggedIn && !sessionStorage.getItem("lp_chat_guest")) showLogin(true);
 });
-streamReply([{p: I18N.ar.welcome}]);
+streamReply([{p: I18N[lang].welcome}]);
 </script>
 </body>
 </html>
