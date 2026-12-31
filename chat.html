@@ -2746,7 +2746,7 @@ document.querySelectorAll("[data-account-opt]").forEach(btn=>{
   };
 });
 
-setLang(localStorage.getItem("lp_chat_lang") === "en" ? "en" : "ar");
+setLang((function(){try{var p=new URLSearchParams(location.search).get("lang");if(p==="en"||p==="ar")return p;return localStorage.getItem("lp_chat_lang")==="en"?"en":"ar";}catch(e){return "ar";}})());
 wireLogin();
 restoreSession().then(loggedIn => {
   if (loggedIn) return;
