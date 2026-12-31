@@ -132,9 +132,35 @@
     max-height:140px;padding:8px 4px;
   }
   .composer textarea::placeholder{color:var(--faint)}
-  .mic-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:0 0 auto}
-  .mic-btn:hover{background:var(--panel2);color:var(--text)}
-  .mic-btn svg{width:20px;height:20px}
+  .mic-btn,.attach-btn{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted);flex:0 0 auto}
+  .mic-btn:hover,.attach-btn:hover{background:var(--panel2);color:var(--text)}
+  .mic-btn svg,.attach-btn svg{width:20px;height:20px}
+  .attachment-preview{
+    display:flex;align-items:center;gap:10px;margin:0 2px 9px;padding:8px 10px;
+    background:var(--panel);border:1px solid var(--border);border-radius:16px;
+  }
+  .attachment-preview[hidden]{display:none}
+  .attachment-preview img{width:52px;height:52px;object-fit:cover;border-radius:11px;flex:0 0 auto}
+  .attachment-file-icon{
+    width:52px;height:52px;border-radius:11px;flex:0 0 auto;display:grid;place-items:center;
+    background:rgba(58,201,148,.13);color:var(--emerald);font-size:12px;font-weight:800;letter-spacing:.4px;
+  }
+  .attachment-meta{min-width:0;flex:1}
+  .attachment-name{font-size:14px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .attachment-sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .attachment-remove{
+    width:32px;height:32px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto;
+    color:var(--muted);background:var(--panel2);font-size:18px;line-height:1;
+  }
+  .msg-attachment{margin-bottom:8px}
+  .msg-attachment:last-child{margin-bottom:0}
+  .msg-attachment img{display:block;max-width:min(320px,100%);max-height:320px;object-fit:contain;border-radius:14px}
+  .msg-file{
+    display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:13px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);min-width:min(260px,70vw);
+  }
+  .msg-file .attachment-file-icon{width:42px;height:42px;border-radius:10px}
+  .msg-text{white-space:pre-wrap}
   .send-btn{
     width:42px;height:42px;border-radius:50%;flex:0 0 auto;
     background:var(--emerald);color:#06231a;display:grid;place-items:center;
@@ -298,7 +324,12 @@
 <footer>
   <div class="foot-wrap">
     <div class="chips" id="chips"></div>
+    <div class="attachment-preview" id="attachmentPreview" hidden></div>
     <div class="composer">
+      <button class="attach-btn" id="attachBtn" aria-label="Attach file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.4 11.1-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.9-2.9l8.5-8.5"/></svg>
+      </button>
+      <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp,application/pdf,text/plain,.jpg,.jpeg,.png,.webp,.pdf,.txt" hidden>
       <textarea id="input" rows="1"></textarea>
       <button class="mic-btn" id="micBtn" aria-label="Microphone">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 19v3"/></svg>
@@ -420,6 +451,7 @@ const I18N = {
       googleNote:"دخول Google بيشتغل بعد نشر الصفحة على الموقع، دلوقتي استخدم كود الإيميل",
       login:"تسجيل الدخول", guestName:"زائر", guestEmail:"وضع المحاكاة"},
     placeholder:"اكتب رسالتك هنا…",
+    attach:{label:"إرفاق صورة أو ملف", remove:"إزالة الملف", ready:"جاهز للإرسال — اكتب سؤالك أو ابعت على طول", tooLarge:"الملف كبير، الحد الأقصى 10 ميجا.", unsupported:"النوع ده مش مدعوم. ابعت JPG أو PNG أو WebP أو PDF أو TXT.", invalid:"معرفناش نقرا الملف ده، جرّب ملف تاني.", login:"سجل دخول عشان تبعت صورة أو ملف ويتشرح لك بجد.", truncated:"هنقرا أول جزء من الملف النصي", explain:"اشرح لي الملف ده.", attached:"ملف مرفق"},
     disclaimer:"قد يخطئ أحيانًا، تحقق من المعلومات المهمة.",
     newChat:"محادثة جديدة", oldChats:"المحادثات السابقة", settings:"الإعدادات",
     usage:"استخدامك اليومي: 0 من 100 رسالة",
@@ -434,6 +466,7 @@ const I18N = {
       confirmClear:"متأكد؟ كل محادثاتك المحفوظة هتتمسح ومش هترجع.",
       helpText:["فعّل وضع من الأزرار اللي تحت (ترجم، اشرحها ببساطة، صححلي، اتكلم معايا) وبعدين اكتب رسالتك، أو اسأل على طول من غير وضع.",
         "زرار الاستماع بيقرا الرد كله، وسماعة المثال بتقرا الجملة لوحدها.",
+        "تقدر تبعت صورة أو PDF أو ملف نصي لحد 10 ميجا وتسأل عنه أو تطلب شرحه.",
         "محادثاتك بتتحفظ في حسابك وتقدر ترجعلها من القائمة اللي على الجنب."]},
     chips:[
       {id:"translate", label:"ترجم"},
@@ -466,6 +499,7 @@ const I18N = {
       googleNote:"Google sign-in works once the page is published on the site; use the email code for now",
       login:"Log in", guestName:"Guest", guestEmail:"Simulation mode"},
     placeholder:"Write your message…",
+    attach:{label:"Attach an image or file", remove:"Remove file", ready:"Ready to send — add a question or just send it", tooLarge:"That file is too large — the maximum is 10 MB.", unsupported:"That type is not supported. Send JPG, PNG, WebP, PDF or TXT.", invalid:"We could not read that file — try another one.", login:"Log in to send an image or file and get a real explanation.", truncated:"We will read the first part of the text file", explain:"Explain this file for me.", attached:"Attached file"},
     disclaimer:"It can make mistakes sometimes — verify important information.",
     newChat:"New chat", oldChats:"Previous chats", settings:"Settings",
     usage:"Daily usage: 0 of 100 messages",
@@ -480,6 +514,7 @@ const I18N = {
       confirmClear:"Are you sure? All your saved conversations will be deleted for good.",
       helpText:["Turn on a mode below (Translate, Explain simply, Correct me, Talk with me) then write your message, or just ask directly.",
         "The Listen button reads the whole reply; the example speaker reads just that sentence.",
+        "You can send an image, PDF or text file up to 10 MB and ask about it or get it explained.",
         "Your conversations are saved to your account and listed in the side drawer."]},
     chips:[
       {id:"translate", label:"Translate"},
@@ -588,10 +623,112 @@ let busy = false;
 function scrollDown(){ scrollBox.scrollTop = scrollBox.scrollHeight; }
 function esc(s){ const d=document.createElement("div"); d.textContent=s; return d.innerHTML; }
 
-function addUser(text){
+/* ---------- attachments (image / PDF / TXT, max 10 MB) ---------- */
+const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024;
+const MAX_ATTACHMENT_TEXT_CHARS = 60000;
+let pendingAttachment = null;
+
+function formatBytes(bytes){
+  if (!bytes && bytes !== 0) return "";
+  if (bytes < 1024) return bytes + " B";
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+  return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+}
+function attachmentLabel(att){
+  const ext = (att.name.split(".").pop() || "").toUpperCase();
+  if (att.mimeType === "application/pdf") return "PDF";
+  if (att.mimeType === "text/plain") return "TXT";
+  return ext.slice(0, 4) || "FILE";
+}
+function attachmentCardHTML(att){
+  return `<div class="msg-file"><span class="attachment-file-icon">${esc(attachmentLabel(att))}</span>` +
+    `<span class="attachment-meta"><span class="attachment-name" dir="auto">${esc(att.name)}</span>` +
+    `<span class="attachment-sub">${esc(formatBytes(att.size))}</span></span></div>`;
+}
+function addUser(text, attachment){
   const el = document.createElement("div");
-  el.className = "msg-user"; el.dir = "auto"; el.textContent = text;
+  el.className = "msg-user"; el.dir = "auto";
+  if (attachment){
+    const box = document.createElement("div");
+    box.className = "msg-attachment";
+    if (attachment.previewUrl && attachment.mimeType.startsWith("image/")){
+      const img = document.createElement("img");
+      img.src = attachment.previewUrl;
+      img.alt = attachment.name;
+      box.appendChild(img);
+    } else {
+      box.innerHTML = attachmentCardHTML(attachment);
+    }
+    el.appendChild(box);
+  }
+  if (text){
+    const body = document.createElement("div");
+    body.className = "msg-text"; body.dir = "auto"; body.textContent = text;
+    el.appendChild(body);
+  }
   wrap.appendChild(el); scrollDown();
+}
+function renderAttachmentPreview(){
+  const box = $("attachmentPreview");
+  if (!box) return;
+  $("attachBtn").setAttribute("aria-label", I18N[lang].attach.label);
+  $("attachBtn").title = I18N[lang].attach.label;
+  if (!pendingAttachment){ box.hidden = true; box.innerHTML = ""; return; }
+  const a = pendingAttachment, t = I18N[lang].attach;
+  box.hidden = false;
+  box.innerHTML =
+    (a.previewUrl && a.mimeType.startsWith("image/")
+      ? `<img src="${a.previewUrl}" alt="">`
+      : `<span class="attachment-file-icon">${esc(attachmentLabel(a))}</span>`) +
+    `<span class="attachment-meta"><span class="attachment-name" dir="auto">${esc(a.name)}</span>` +
+    `<span class="attachment-sub">${esc(formatBytes(a.size))} · ${esc(a.truncated ? t.truncated : t.ready)}</span></span>` +
+    `<button class="attachment-remove" id="attachmentRemove" aria-label="${esc(t.remove)}" title="${esc(t.remove)}">×</button>`;
+  $("attachmentRemove").onclick = () => clearPendingAttachment(true);
+}
+function clearPendingAttachment(revoke){
+  if (revoke && pendingAttachment && pendingAttachment.previewUrl)
+    URL.revokeObjectURL(pendingAttachment.previewUrl);
+  pendingAttachment = null;
+  renderAttachmentPreview();
+  updateSend();
+}
+function showAttachmentError(message){
+  const el = document.createElement("div");
+  el.className = "msg-ai";
+  el.innerHTML = `<p dir="auto">${esc(message)}</p>`;
+  wrap.appendChild(el); scrollDown();
+}
+function inferMimeType(file){
+  const type = (file.type || "").toLowerCase().split(";")[0].trim();
+  if (["image/jpeg","image/png","image/webp","application/pdf","text/plain"].includes(type))
+    return type;
+  const ext = (file.name.split(".").pop() || "").toLowerCase();
+  return {jpg:"image/jpeg", jpeg:"image/jpeg", png:"image/png", webp:"image/webp",
+    pdf:"application/pdf", txt:"text/plain"}[ext] || "";
+}
+async function readAttachment(file){
+  const t = I18N[lang].attach;
+  const mimeType = inferMimeType(file);
+  if (!mimeType) throw new Error(t.unsupported);
+  if (!file.size) throw new Error(t.invalid);
+  if (file.size > MAX_ATTACHMENT_BYTES) throw new Error(t.tooLarge);
+  const base = {name: file.name.slice(0, 180), mimeType, size: file.size};
+  if (mimeType === "text/plain"){
+    const raw = await file.text();
+    if (!raw.trim()) throw new Error(t.invalid);
+    return {...base, text: raw.slice(0, MAX_ATTACHMENT_TEXT_CHARS),
+      truncated: raw.length > MAX_ATTACHMENT_TEXT_CHARS};
+  }
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ""));
+    reader.onerror = () => reject(new Error(t.invalid));
+    reader.readAsDataURL(file);
+  });
+  const data = dataUrl.split(",")[1] || "";
+  if (!data) throw new Error(t.invalid);
+  return {...base, data,
+    previewUrl: mimeType.startsWith("image/") ? URL.createObjectURL(file) : ""};
 }
 
 function blockHTML(b){
@@ -1011,7 +1148,7 @@ async function logout(){
   }
   session = null; saveSession(); renderAccount(); updateProofNote();
   conversations = []; currentConvId = null; usageUsed = null; openPanel = "";
-  history = []; wrap.innerHTML = "";
+  history = []; wrap.innerHTML = ""; clearPendingAttachment(true);
   renderChatList(); renderUsage(); renderPanel();
   streamReply([{p: I18N[lang].welcome}]);
   openDrawer(false); showLogin(true);
@@ -1137,11 +1274,15 @@ async function loadConversations(){
   if (res && res.ok){ conversations = await res.json(); convLoadedFor = session.user.id; }
   renderChatList();
 }
-async function persistExchange(text, full){
+async function persistExchange(text, full, attachment){
   if (!session) return;
   try {
     if (!currentConvId){
-      const title = text.replace(/\s+/g, " ").trim().slice(0, 60);
+      const titleSource = text.trim() && text.trim() !== I18N.ar.attach.explain &&
+          text.trim() !== I18N.en.attach.explain
+        ? text
+        : (attachment ? attachment.name : text);
+      const title = titleSource.replace(/\s+/g, " ").trim().slice(0, 60);
       const res = await restFetch("/chat_conversations", {
         method: "POST", headers: {Prefer: "return=representation"}, body: {title}});
       if (!res || !res.ok) return;
@@ -1150,8 +1291,13 @@ async function persistExchange(text, full){
       conversations.unshift({id: currentConvId, title, updated_at: new Date().toISOString()});
     }
     await restFetch("/chat_messages", {method: "POST", body: [
-      {conversation_id: currentConvId, role: "user", content: text},
-      {conversation_id: currentConvId, role: "assistant", content: full}
+      {conversation_id: currentConvId, role: "user", content: text,
+        attachment_name: attachment ? attachment.name : null,
+        attachment_mime_type: attachment ? attachment.mimeType : null,
+        attachment_size: attachment ? attachment.size : null},
+      {conversation_id: currentConvId, role: "assistant", content: full,
+        attachment_name: null, attachment_mime_type: null,
+        attachment_size: null}
     ]});
     const nowIso = new Date().toISOString();
     await restFetch(`/chat_conversations?id=eq.${currentConvId}`,
@@ -1166,15 +1312,28 @@ async function persistExchange(text, full){
 }
 async function openConversation(id){
   if (busy || id === currentConvId){ openDrawer(false); return; }
-  const res = await restFetch(
-    `/chat_messages?select=role,content&conversation_id=eq.${id}&order=id.asc&limit=200`);
+  let res = await restFetch(
+    `/chat_messages?select=role,content,attachment_name,attachment_mime_type,attachment_size&conversation_id=eq.${id}&order=id.asc&limit=200`);
+  if (!res || !res.ok){
+    res = await restFetch(
+      `/chat_messages?select=role,content&conversation_id=eq.${id}&order=id.asc&limit=200`);
+  }
   if (!res || !res.ok) return;
   const msgs = await res.json();
   currentConvId = id;
-  history = msgs.map(m => ({role: m.role, content: m.content}));
+  history = msgs.map(m => ({role: m.role, content: m.attachment_name
+    ? `${m.content}\n[Attached file: ${m.attachment_name}]`
+    : m.content}));
   wrap.innerHTML = "";
   for (const m of msgs){
-    if (m.role === "user"){ addUser(m.content); continue; }
+    if (m.role === "user"){
+      addUser(m.content, m.attachment_name ? {
+        name: m.attachment_name,
+        mimeType: m.attachment_mime_type || "",
+        size: m.attachment_size || 0
+      } : null);
+      continue;
+    }
     const el = document.createElement("div");
     el.className = "msg-ai";
     el.innerHTML = renderLite(m.content);
@@ -1270,7 +1429,7 @@ function renderLite(text){
 
 /* Returns true when the live path handled the message (reply or a real
    error worth showing), false when we should fall back to simulation. */
-async function streamReal(text, action){
+async function streamReal(text, action, attachment){
   busy = true; updateSend();
   const el = document.createElement("div");
   el.className = "msg-ai";
@@ -1287,31 +1446,63 @@ async function streamReal(text, action){
       body: JSON.stringify({
         lang, action,
         requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
-        messages: [...history.slice(-11), {role:"user", content:text}]
+        messages: [...history.slice(-11), {role:"user", content:text}],
+        attachment: attachment ? {
+          name: attachment.name,
+          mimeType: attachment.mimeType,
+          size: attachment.size,
+          data: attachment.data,
+          text: attachment.text,
+          truncated: attachment.truncated
+        } : undefined
       })
     });
   } catch (e) {
+    if (attachment){
+      el.innerHTML = `<p dir="auto">${esc(lang === "ar"
+        ? "معرفناش نوصل للسيرفر عشان نقرا الملف، جرّب تاني بعد شوية."
+        : "We could not reach the server to read that file — try again in a bit.")}</p>`;
+      busy = false; updateSend(); scrollDown();
+      return true;
+    }
     el.remove(); busy = false; updateSend();
     return false; /* function unreachable: simulate */
   }
   if (res.status === 404){
+    if (attachment){
+      el.innerHTML = `<p dir="auto">${esc(lang === "ar"
+        ? "خدمة قراءة الملفات مش متاحة دلوقتي، جرّب تاني بعد شوية."
+        : "File reading is not available right now — try again in a bit.")}</p>`;
+      busy = false; updateSend(); scrollDown();
+      return true;
+    }
     el.remove(); busy = false; updateSend();
     return false; /* not deployed yet: simulate */
   }
   if (!res.ok){
-    let code = "";
-    try { code = (await res.json()).error || ""; } catch (e) {}
+    let code = "", serverMessage = "";
+    try {
+      const payload = await res.json();
+      code = payload.error || "";
+      serverMessage = payload.message || "";
+    } catch (e) {}
     const msgs = {
       ar:{unauthorized:"جلستك خلصت، سجل دخول تاني عشان تكمل.",
           daily_limit_reached:"وصلت لحدك اليومي من الرسائل، تعالى بكرة.",
           chat_not_configured:"الشات لسه مش مربوط من ناحية السيرفر.",
+          attachment_too_large:I18N.ar.attach.tooLarge,
+          attachment_unsupported:I18N.ar.attach.unsupported,
+          attachment_invalid:I18N.ar.attach.invalid,
           other:"حصلت مشكلة في السيرفر، جرب تاني بعد شوية."},
       en:{unauthorized:"Your session expired — log in again to continue.",
           daily_limit_reached:"You reached today's message limit. Come back tomorrow.",
           chat_not_configured:"The chat is not configured on the server yet.",
+          attachment_too_large:I18N.en.attach.tooLarge,
+          attachment_unsupported:I18N.en.attach.unsupported,
+          attachment_invalid:I18N.en.attach.invalid,
           other:"Something went wrong on the server. Try again in a bit."}
     };
-    el.innerHTML = `<p dir="auto">${esc(msgs[lang][code] || msgs[lang].other)}</p>`;
+    el.innerHTML = `<p dir="auto">${esc(serverMessage || msgs[lang][code] || msgs[lang].other)}</p>`;
     if (res.status === 401){
       session = null; saveSession(); renderAccount(); updateProofNote();
       setTimeout(() => showLogin(true), 600);
@@ -1321,7 +1512,7 @@ async function streamReal(text, action){
   }
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
-  let buffer = "", full = "", failed = false;
+  let buffer = "", full = "", failed = false, streamErrorMessage = "";
   for (;;){
     const {done, value} = await reader.read();
     if (done) break;
@@ -1341,17 +1532,22 @@ async function streamReal(text, action){
         usageUsed = data.usage.used; renderUsage();
       } else if (data.error){
         failed = true;
+        if (data.message) streamErrorMessage = data.message;
       }
     }
   }
   if (!full){
-    el.innerHTML = `<p dir="auto">${esc(lang === "ar"
+    el.innerHTML = `<p dir="auto">${esc(streamErrorMessage || (lang === "ar"
       ? "الرد موصلش، جرب تبعت تاني."
-      : "The reply did not arrive — try sending again.")}</p>`;
+      : "The reply did not arrive — try sending again."))}</p>`;
   } else {
     el.innerHTML = renderLite(full);
-    history.push({role:"user", content:text}, {role:"assistant", content:full});
-    persistExchange(text, full);
+    const historyText = attachment
+      ? `${text}\n[Attached file: ${attachment.name}]`
+      : text;
+    history.push({role:"user", content:historyText},
+      {role:"assistant", content:full});
+    persistExchange(text, full, attachment);
     const act = document.createElement("div");
     act.innerHTML = actionsHTML();
     el.appendChild(act.firstElementChild);
@@ -1363,14 +1559,26 @@ async function streamReal(text, action){
 
 async function send(text){
   text = (text ?? input.value).trim();
-  if (!text || busy) return;
-  input.value = ""; autoGrow(); updateSend();
-  addUser(text);
+  const attachment = pendingAttachment;
+  if ((!text && !attachment) || busy) return;
+  const effectiveText = text || I18N[lang].attach.explain;
+  input.value = "";
+  pendingAttachment = null;
+  renderAttachmentPreview();
+  autoGrow(); updateSend();
+  addUser(text, attachment);
   const action = activeMode;
-  if (await ensureFreshToken() && await streamReal(text, action)) return;
+  if (await ensureFreshToken() &&
+      await streamReal(effectiveText, action, attachment)) return;
+  if (attachment){
+    await streamReply([{p: I18N[lang].attach.login}]);
+    return;
+  }
   await streamReply(replyFor(text, lang, action));
 }
-function updateSend(){ sendBtn.disabled = busy || !input.value.trim(); }
+function updateSend(){
+  sendBtn.disabled = busy || (!input.value.trim() && !pendingAttachment);
+}
 function autoGrow(){
   input.style.height = "auto";
   input.style.height = Math.min(input.scrollHeight, 140) + "px";
@@ -1384,6 +1592,23 @@ $("micBtn").onclick = ()=>{
   input.value = lang === "ar" ? "اشرح لي الفرق بين Perfekt و Präteritum" : "Explain Perfekt vs Präteritum";
   autoGrow(); updateSend(); input.focus();
 };
+$("attachBtn").onclick = () => { if (!busy) $("fileInput").click(); };
+$("fileInput").addEventListener("change", async (event) => {
+  const file = event.target.files && event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  try {
+    const attachment = await readAttachment(file);
+    if (pendingAttachment && pendingAttachment.previewUrl)
+      URL.revokeObjectURL(pendingAttachment.previewUrl);
+    pendingAttachment = attachment;
+    renderAttachmentPreview();
+    updateSend();
+    input.focus();
+  } catch (e) {
+    showAttachmentError(e && e.message ? e.message : I18N[lang].attach.invalid);
+  }
+});
 
 /* ---------- drawer ---------- */
 const drawer = $("drawer"), overlay = $("overlay");
@@ -1399,6 +1624,7 @@ $("menuBtn").onclick = ()=>{
 overlay.onclick = ()=> openDrawer(false);
 function newChat(){
   history = []; activeMode = ""; currentConvId = null;
+  clearPendingAttachment(true);
   renderChips(); renderChatList();
   wrap.innerHTML = "";
   openDrawer(false);
@@ -1485,7 +1711,7 @@ function setLang(next){
   $("accountDemoNote").textContent = "";
   $("langAr").classList.toggle("on", lang === "ar");
   $("langEn").classList.toggle("on", lang === "en");
-  renderChips(); renderChatList();
+  renderChips(); renderChatList(); renderAttachmentPreview();
 }
 $("langAr").onclick = ()=> setLang("ar");
 $("langEn").onclick = ()=> setLang("en");
