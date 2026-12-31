@@ -398,7 +398,7 @@ const I18N = {
       {id:"correct",   label:"صححلي"},
       {id:"talk",      label:"اتكلم معايا"}
     ],
-    actions:{copy:"نسخ", listen:"استماع", save:"حفظ كلمة", copied:"اتنسخ ✓", saved:"اتحفظت ✓"},
+    actions:{copy:"نسخ", listen:"استماع", copied:"اتنسخ ✓",},
     chats:[
       {t:"الفرق بين Perfekt و Präteritum", d:"الآن"},
       {t:"محادثة ألماني — طلب طعام", d:"أمس"},
@@ -435,7 +435,7 @@ const I18N = {
       {id:"correct",   label:"Correct me"},
       {id:"talk",      label:"Talk with me"}
     ],
-    actions:{copy:"Copy", listen:"Listen", save:"Save word", copied:"Copied ✓", saved:"Saved ✓"},
+    actions:{copy:"Copy", listen:"Listen", copied:"Copied ✓",},
     chats:[
       {t:"Perfekt vs Präteritum", d:"Now"},
       {t:"German conversation — ordering food", d:"Yesterday"},
@@ -570,13 +570,11 @@ function actionsHTML(){
   const a = I18N[lang].actions;
   const ico = {
     copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
-    listen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
-    save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>'
+    listen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>'
   };
   return `<div class="actions">
     <button data-act="copy">${ico.copy}<span>${a.copy}</span></button>
     <button data-act="listen">${ico.listen}<span>${a.listen}</span></button>
-    <button data-act="save">${ico.save}<span>${a.save}</span></button>
   </div>`;
 }
 
@@ -628,8 +626,6 @@ function wireActions(root){
         const text = root.innerText.replace(/\n{2,}/g,"\n").trim();
         if (navigator.clipboard) navigator.clipboard.writeText(text).catch(()=>{});
         flash(label, a.copied, a.copy);
-      } else if (btn.dataset.act === "save"){
-        flash(label, a.saved, a.save);
       } else if (btn.dataset.act === "listen"){
         speak(root.innerText.split("\n")[0]);
       }
