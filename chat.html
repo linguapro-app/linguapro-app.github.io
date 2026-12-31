@@ -519,7 +519,7 @@ const I18N = {
     placeholder:"اكتب رسالتك هنا…",
     voice:{title:"محادثة صوتية", start:"محادثة صوتية",
       hint:"اتكلم عربي أو ألماني أو إنجليزي، وهيرد عليك بنفس الصوت. اسكت لحظة بعد ما تخلص وهيبعت لوحده، أو دوس الدايرة للإرسال. دوس عليها وهو بيتكلم عشان تقاطعه.",
-      listening:"بسمعك… اتكلم", transcribing:"بكتب كلامك…", thinking:"بيفكر…",
+      listening:"بسمعك… اتكلم", transcribing:"بسمعك وبفهمك…", thinking:"بيفكر…",
       speaking:"بيتكلم… دوس للمقاطعة", end:"إنهاء المحادثة", login:"تسجيل الدخول",
       loginRequired:"المحادثة الصوتية محتاجة تسجيل دخول بحسابك عشان تشتغل بجد.",
       permission:"محتاج إذن المايك عشان أسمعك. اسمح بيه من المتصفح وجرّب تاني.",
@@ -580,7 +580,7 @@ const I18N = {
     placeholder:"Write your message…",
     voice:{title:"Voice conversation", start:"Voice conversation",
       hint:"Speak Arabic, German or English and it will reply in the same voice. Pause when you finish and it sends by itself, or tap the circle to send. Tap it while it speaks to interrupt.",
-      listening:"Listening… speak now", transcribing:"Transcribing…", thinking:"Thinking…",
+      listening:"Listening… speak now", transcribing:"Understanding…", thinking:"Thinking…",
       speaking:"Speaking… tap to interrupt", end:"End conversation", login:"Log in",
       loginRequired:"Voice conversation needs you to log in with your account to work for real.",
       permission:"I need microphone permission to hear you. Allow it in the browser and try again.",
@@ -1058,7 +1058,7 @@ function replySegments(root){
   }
   const out = [];
   for (const seg of merged)
-    for (const piece of chunkText(seg.text, 380))
+    for (const piece of chunkText(seg.text, 320))
       out.push({text: piece, lang: seg.lang, mode: "reply"});
   return out;
 }
@@ -1072,7 +1072,7 @@ function setSpeakState(btn, state){
 }
 function stopSpeaking(){
   speakSeq++;
-  if (ttsAudio){ ttsAudio.pause(); ttsAudio = null; }
+  if (ttsAudio){ try { ttsAudio.pause(); } catch (e) {} }
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   if (activeAudioStop){
     const stop = activeAudioStop;
@@ -1102,48 +1102,119 @@ function browserSpeakSegment(seg){
 }
 const TTS_VOICE_VERSION = "sulafat-lite-v2"; /* one pinned voice; busts old fallback audio */
 async function fetchTts(seg, token){
-  const cacheKey = TTS_VOICE_VERSION + "\n" + seg.mode + "\n" + seg.lang + "\n" + seg.text;
+  const cacheKey = TTS_VOICE_VERSION + "\n" + (seg.provider || "auto") +
+    "\n" + seg.mode + "\n" + seg.lang + "\n" + seg.text;
   if (ttsCache.has(cacheKey)) return ttsCache.get(cacheKey);
   const res = await fetch(SUPABASE_URL + "/functions/v1/tts", {
     method: "POST",
     headers: {"Content-Type": "application/json",
               "Authorization": "Bearer " + token},
     body: JSON.stringify({text: seg.text, lang: seg.lang, mode: seg.mode,
+      provider: seg.provider || undefined,
       voice: seg.mode === "voice",
       requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()))})
   });
   if (!res.ok){
-    const err = new Error("tts " + res.status);
+    let code = "";
+    try { code = (await res.clone().json()).error || ""; } catch (e) {}
+    const err = new Error("tts " + res.status + (code ? " " + code : ""));
     err.status = res.status;
+    err.code = code;
     throw err;
   }
   const entry = {
     url: URL.createObjectURL(await res.blob()),
     model: res.headers.get("x-tts-model") || "",
-    voice: res.headers.get("x-tts-voice") || ""
+    voice: res.headers.get("x-tts-voice") || "",
+    provider: res.headers.get("x-tts-provider") || ""
   };
   ttsCache.set(cacheKey, entry);
   return entry;
 }
-async function fetchTtsWithRetry(seg, token){
-  try { return await fetchTts(seg, token); }
-  catch (e) {
-    if (e && e.status === 429) throw e; /* quota: never retry */
-    await wait(250);
-    return fetchTts(seg, token); /* same pinned voice, one retry */
+async function fetchTtsWithRetry(seg, tokenOrGetter){
+  /* A failed segment must never silently end the reply. Retry the
+     same pinned provider/voice several times (refreshing an expired
+     token once); only a hard daily-limit/auth failure stops early. */
+  let lastError = null;
+  for (let attempt = 0; attempt < 4; attempt++){
+    try {
+      const token = typeof tokenOrGetter === "function"
+        ? await tokenOrGetter() : tokenOrGetter;
+      if (!token) {
+        const err = new Error("tts no token");
+        err.code = "unauthorized";
+        throw err;
+      }
+      return await fetchTts(seg, token);
+    } catch (e) {
+      lastError = e;
+      if (e && (e.code === "daily_limit_reached" || e.code === "bad_text" ||
+          e.code === "bad_lang")) break;
+      if (attempt === 3) break;
+      if (e && e.status === 401 && typeof ensureFreshToken === "function") {
+        try { await ensureFreshToken(); } catch (err) {}
+      }
+      await wait([350, 900, 1800][attempt] || 1800);
+    }
   }
+  throw lastError || new Error("tts failed");
+}
+function ensureTtsAudio(){
+  if (!ttsAudio){
+    ttsAudio = new Audio();
+    ttsAudio.preload = "auto";
+    ttsAudio.playsInline = true;
+  }
+  return ttsAudio;
 }
 function playUrl(url){
+  /* Resolve with an explicit result: an audio error is a failure to
+     retry, never a successful segment that can be skipped silently. */
   return new Promise(resolve => {
-    ttsAudio = new Audio(url);
-    const done = () => {
-      if (activeAudioStop === done) activeAudioStop = null;
-      resolve();
+    const audio = ensureTtsAudio();
+    let settled = false;
+    const done = result => {
+      if (settled) return;
+      settled = true;
+      if (activeAudioStop === stop) activeAudioStop = null;
+      audio.onended = null;
+      audio.onerror = null;
+      resolve(result);
     };
-    activeAudioStop = done;
-    ttsAudio.onended = ttsAudio.onerror = done;
-    ttsAudio.play().catch(done);
+    const stop = () => {
+      try { audio.pause(); } catch (e) {}
+      done({ok:false, interrupted:true});
+    };
+    activeAudioStop = stop;
+    audio.onended = () => done({ok:true});
+    audio.onerror = () => done({ok:false, error:new Error("audio playback error")});
+    try {
+      audio.pause();
+      audio.src = url;
+      audio.currentTime = 0;
+      const played = audio.play();
+      if (played && played.catch)
+        played.catch(err => done({ok:false, error:err}));
+    } catch (err) {
+      done({ok:false, error:err});
+    }
   });
+}
+async function playEntryWithRetry(entry, isInterrupted){
+  let last = null;
+  for (let attempt = 0; attempt < 3; attempt++){
+    last = await playUrl(entry.url);
+    if (last.ok || last.interrupted || (isInterrupted && isInterrupted()))
+      return last;
+    await wait(250 * (attempt + 1));
+  }
+  return last || {ok:false, error:new Error("audio playback failed")};
+}
+function splitSpeakSegment(seg){
+  const pieces = chunkText(seg.text, Math.max(80, Math.ceil(seg.text.length / 2)));
+  return pieces.length > 1
+    ? pieces.map(text => ({...seg, text}))
+    : null;
 }
 async function speakSegments(segments, btn, opts = {}){
   segments = (segments || []).filter(sg => sg.text);
@@ -1156,53 +1227,91 @@ async function speakSegments(segments, btn, opts = {}){
   const seq = ++speakSeq;
   activeSpeakBtn = btn;
   setSpeakState(btn, "loading");
-  let token = "";
-  try{
-    if (typeof ensureFreshToken === "function") await ensureFreshToken();
-    token = (typeof CHAT_CONFIG !== "undefined" && CHAT_CONFIG.accessToken) || "";
-  }catch(e){ token = ""; }
+  const getToken = async () => {
+    try{
+      if (typeof ensureFreshToken === "function") await ensureFreshToken();
+      return (typeof CHAT_CONFIG !== "undefined" && CHAT_CONFIG.accessToken) || "";
+    }catch(e){ return ""; }
+  };
+  const token = await getToken();
   if (seq !== speakSeq) return {completed:false, interrupted:true};
-  /* Prefetch up to 3 segments in parallel so playback never waits on
-     generation between sentences. Logged-in playback NEVER falls
-     back to the browser voice — that changed the speaker mid-reply.
-     Browser voice remains only for guest/simulation (no token). */
+  /* Prefetch the next segment while one plays. Logged-in playback
+     NEVER falls back to the browser voice — that changed the speaker
+     mid-reply. Browser voice remains only for guest/simulation. */
   const fetches = segments.map(() => null);
   const startFetch = i => {
     if (token && i < segments.length && !fetches[i])
-      fetches[i] = fetchTtsWithRetry(segments[i], token)
+      fetches[i] = fetchTtsWithRetry(segments[i], getToken)
         .then(entry => ({entry}), error => ({error}));
   };
-  for (let i = 0; i < Math.min(2, segments.length); i++) startFetch(i);
+  let providerPin = "";
+  startFetch(0);
   const spoken = [];
   for (let i = 0; i < segments.length; i++){
-    startFetch(i + 2);
-    const got = fetches[i] ? await fetches[i] : null;
+    if (providerPin) startFetch(i + 1);
+    let got = fetches[i] ? await fetches[i] : null;
+    if (token && (!got || !got.entry) && segments[i].provider){
+      /* Pinned provider exhausted its retries: one unpinned attempt
+         so the reply completes instead of stopping mid-sentence. */
+      delete segments[i].provider;
+      fetches[i] = null;
+      startFetch(i);
+      got = await fetches[i];
+    }
+    if (got && got.entry && got.entry.provider && !providerPin){
+      providerPin = got.entry.provider;
+      for (let j = i + 1; j < segments.length; j++)
+        if (!fetches[j]) segments[j].provider = providerPin;
+      startFetch(i + 1);
+    }
     if (seq !== speakSeq) return {completed:false, interrupted:true, spoken};
-    setSpeakState(btn, "playing");
-    if (got && got.entry){
-      spoken.push({model: got.entry.model, voice: got.entry.voice, lang: segments[i].lang});
-      await playUrl(got.entry.url);
-    } else if (!token) {
-      await browserSpeakSegment(segments[i]);
-    } else {
-      /* Neural voice unavailable: stop rather than switch person. */
+    if (token && (!got || !got.entry)){
+      /* Last resort for a stubborn segment: split it and speak the
+         halves in order instead of abandoning the rest of the reply. */
+      const halves = splitSpeakSegment(segments[i]);
+      if (halves){
+        segments.splice(i, 1, ...halves);
+        fetches.splice(i, 1, null, null);
+        startFetch(i); startFetch(i + 1);
+        i--;
+        continue;
+      }
       setSpeakState(btn, null);
       if (activeSpeakBtn === btn) activeSpeakBtn = null;
       return {completed:false, interrupted:false, failed:true,
-        error: got && got.error, spoken};
+        error: got && got.error, spoken,
+        totalSegments: segments.length};
+    }
+    setSpeakState(btn, "playing");
+    if (got && got.entry){
+      const played = await playEntryWithRetry(got.entry,
+        () => seq !== speakSeq);
+      if (played.interrupted || seq !== speakSeq)
+        return {completed:false, interrupted:true, spoken};
+      if (!played.ok){
+        setSpeakState(btn, null);
+        if (activeSpeakBtn === btn) activeSpeakBtn = null;
+        return {completed:false, interrupted:false, failed:true,
+          error: played.error, spoken, totalSegments: segments.length};
+      }
+      spoken.push({model: got.entry.model, voice: got.entry.voice, lang: segments[i].lang});
+    } else if (!token) {
+      await browserSpeakSegment(segments[i]);
     }
     if (seq !== speakSeq) return {completed:false, interrupted:true, spoken};
   }
   setSpeakState(btn, null);
   if (activeSpeakBtn === btn) activeSpeakBtn = null;
-  return {completed:true, interrupted:false, spoken};
+  return {completed:true, interrupted:false, spoken,
+    totalSegments: segments.length};
 }
 
 /* Streaming voice player: segments are pushed as the chat reply
    streams in, TTS for the first complete sentence starts while the
    rest is still generating, and playback runs in order with the
-   next segments prefetched in parallel. Same pinned voice for every
-   segment; no browser fallback. */
+   next segment prefetched. Every segment is retried; a segment that
+   still fails is split and retried as halves. The player reports
+   failure explicitly instead of going silent mid-reply. */
 let activeVoiceSpeech = null;
 function createVoiceSpeechPlayer(btn){
   const queue = [];
@@ -1211,17 +1320,19 @@ function createVoiceSpeechPlayer(btn){
   let finished = false;
   let cancelled = false;
   let worker = null;
-  let tokenPromise = (async () => {
+  let providerPin = "";
+  let result = {completed:false, interrupted:false, failed:false,
+    spokenSegments:0, totalSegments:0, error:null};
+  const getToken = async () => {
     try{
       if (typeof ensureFreshToken === "function") await ensureFreshToken();
       return (typeof CHAT_CONFIG !== "undefined" && CHAT_CONFIG.accessToken) || "";
     }catch(e){ return ""; }
-  })();
+  };
   const startFetch = i => {
     if (fetches[i] || i >= queue.length) return;
-    fetches[i] = tokenPromise.then(token => token
-      ? fetchTtsWithRetry(queue[i], token).then(entry => ({entry}), error => ({error}))
-      : {error: new Error("no token")});
+    fetches[i] = fetchTtsWithRetry(queue[i], getToken)
+      .then(entry => ({entry}), error => ({error}));
   };
   const run = async () => {
     let i = 0;
@@ -1231,18 +1342,52 @@ function createVoiceSpeechPlayer(btn){
         await wait(60);
         continue;
       }
-      startFetch(i); startFetch(i + 1);
-      const got = await fetches[i];
+      startFetch(i);
+      if (providerPin) startFetch(i + 1);
+      let got = await fetches[i];
       if (cancelled) break;
-      if (got && got.entry){
-        setVoiceState("speaking");
-        await playUrl(got.entry.url);
-      } else {
-        /* Voice unavailable: keep the text reply, do not switch voice. */
+      if ((!got || !got.entry) && queue[i].provider){
+        delete queue[i].provider;
+        fetches[i] = null;
+        startFetch(i);
+        got = await fetches[i];
+        if (cancelled) break;
+      }
+      if (got && got.entry && got.entry.provider && !providerPin){
+        providerPin = got.entry.provider;
+        for (let j = i + 1; j < queue.length; j++)
+          if (!fetches[j]) queue[j].provider = providerPin;
+        startFetch(i + 1);
+      }
+      if (!got || !got.entry){
+        const halves = splitSpeakSegment(queue[i]);
+        if (halves){
+          queue.splice(i, 1, ...halves);
+          fetches.splice(i, 1, null, null);
+          continue;
+        }
+        result = {completed:false, interrupted:false, failed:true,
+          spokenSegments:i, totalSegments:queue.length,
+          error: got && got.error};
+        break;
+      }
+      setVoiceState("speaking");
+      const played = await playEntryWithRetry(got.entry, () => cancelled);
+      if (cancelled || played.interrupted) break;
+      if (!played.ok){
+        result = {completed:false, interrupted:false, failed:true,
+          spokenSegments:i, totalSegments:queue.length,
+          error: played.error};
         break;
       }
       i++;
+      result.spokenSegments = i;
     }
+    result.totalSegments = queue.length;
+    if (cancelled) result = {...result, interrupted:true, completed:false};
+    else if (!result.failed)
+      result = {...result, completed:i >= queue.length, interrupted:false};
+    return result;
   };
   const ensureWorker = () => { if (!worker) worker = run(); };
   return {
@@ -1258,8 +1403,8 @@ function createVoiceSpeechPlayer(btn){
       }
       consumed += slice.length;
       for (const seg of voiceSegmentsFromText(slice)){
+        if (providerPin) seg.provider = providerPin;
         queue.push(seg);
-        startFetch(queue.length - 1);
       }
       if (queue.length) ensureWorker();
     },
@@ -1267,8 +1412,7 @@ function createVoiceSpeechPlayer(btn){
       this.pushFull(full, true);
       finished = true;
       ensureWorker();
-      await worker;
-      return {interrupted: cancelled};
+      return await worker;
     },
     stop(){
       cancelled = true;
@@ -1284,7 +1428,7 @@ function voiceSegmentsFromText(text){
   for (const line of clean.split("\n")){
     const t = cleanSpeakText(line.replace(/^[-•]\s*/, ""));
     if (!t) continue;
-    const max = 600;
+    const max = 320; /* safely below the tts function 500-char cap */
     for (const piece of chunkText(t, max))
       out.push({text: piece, lang: segmentLang(piece), mode: "voice"});
   }
@@ -1293,7 +1437,7 @@ function voiceSegmentsFromText(text){
   const merged = [];
   for (const seg of out){
     const last = merged[merged.length - 1];
-    if (last && last.lang === seg.lang && (last.text.length + seg.text.length) <= 600)
+    if (last && last.lang === seg.lang && (last.text.length + seg.text.length) <= 320)
       last.text += (/[.!?؟…:]$/.test(last.text) ? " " : ". ") + seg.text;
     else merged.push({...seg});
   }
@@ -1787,6 +1931,7 @@ async function streamReal(text, action, attachment, opts = {}){
       body: JSON.stringify({
         lang, action,
         voice: !!opts.voice,
+        spokenLanguage: opts.spokenLanguage || undefined,
         attachmentNoQuestion: !!opts.attachmentNoQuestion,
         requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
         messages: [...history.slice(-11), {role:"user", content:text}],
@@ -1798,9 +1943,15 @@ async function streamReal(text, action, attachment, opts = {}){
           text: attachment.text,
           truncated: attachment.truncated
         } : undefined
-      })
+      }),
+      signal: opts.signal || undefined
     });
   } catch (e) {
+    if (e && e.name === "AbortError"){
+      el.remove(); busy = false; updateSend();
+      return {handled:true, ok:false, full:"", el:null,
+        error:"aborted", code:"aborted"};
+    }
     if (attachment || opts.voice){
       const message = attachment
         ? (lang === "ar"
@@ -1997,6 +2148,7 @@ let voiceActive = false, voiceSeq = 0, voiceStartSeq = 0, voiceState = "idle";
 let voiceStream = null, voiceRecorder = null, voiceChunks = [];
 let voiceAudioCtx = null, voiceAnalyser = null, voiceRaf = 0;
 let voiceFinishTurn = null, voiceSpeechStarted = false;
+let activeVoiceAbort = null;
 
 function renderVoiceLabels(){
   const v = I18N[lang].voice;
@@ -2129,7 +2281,7 @@ function recordVoiceTurn(seq){
         if (voicedMs >= 150) voiceSpeechStarted = true;
       }
       const elapsed = now - startedAt;
-      if (voiceSpeechStarted && now - lastVoiceAt >= 1000 && elapsed >= 800) {
+      if (voiceSpeechStarted && now - lastVoiceAt >= 1400 && elapsed >= 1000) {
         finish("silence");
         return;
       }
@@ -2159,8 +2311,8 @@ async function transcribeVoice(recording){
   if (recording.voicedMs) form.append("voicedMs", String(recording.voicedMs));
   if (recording.peakLevel) form.append("peakLevel", String(recording.peakLevel));
   form.append("uiLang", lang);
-  form.append("action", activeMode || "talk");
-  form.append("preferredLang", activeMode === "talk" || !activeMode ? "de" : lang);
+  form.append("action", activeMode || "");
+  form.append("preferredLang", lang); /* UI language biases detection; clear German still wins */
   form.append("file", recording.blob, "voice." + ext);
   let res;
   try {
@@ -2174,7 +2326,12 @@ async function transcribeVoice(recording){
   }
   let data = {};
   try { data = await res.json(); } catch (e) {}
-  if (res.ok && data.text) return {text: data.text, language: data.language};
+  if (res.ok && data.text) {
+    const names = {arabic:"ar", german:"de", english:"en", spanish:"es",
+      french:"fr", italian:"it"};
+    const rawLang = String(data.language || "").toLowerCase();
+    return {text: data.text, language: names[rawLang] || rawLang.slice(0, 2)};
+  }
   const v = I18N[lang].voice;
   const messages = {
     unauthorized: v.loginRequired,
@@ -2227,20 +2384,39 @@ async function voiceLoop(seq){
     setVoiceState("thinking");
     const speech = createVoiceSpeechPlayer($("voiceOrb"));
     activeVoiceSpeech = speech;
+    const abort = typeof AbortController !== "undefined"
+      ? new AbortController() : null;
+    activeVoiceAbort = abort;
     const result = await send(heard.text, {
       voice: true,
+      signal: abort ? abort.signal : undefined,
+      spokenLanguage: heard.language || lang,
       action: activeMode || voiceActionFor(heard.text),
       onDelta: full => {
         showVoiceLine("assistant", full);
         speech.pushFull(full);
       }
     });
+    if (activeVoiceAbort === abort) activeVoiceAbort = null;
     if (!voiceActive || seq !== voiceSeq) { speech.stop(); return; }
+    if (result && result.code === "aborted") {
+      speech.stop();
+      if (activeVoiceSpeech === speech) activeVoiceSpeech = null;
+      continue; /* barge-in while thinking: listen again at once */
+    }
     if (result && result.full && result.el) {
       showVoiceLine("assistant", result.full);
-      await speech.finish(result.full);
+      const speechResult = await speech.finish(result.full);
       if (activeVoiceSpeech === speech) activeVoiceSpeech = null;
       if (!voiceActive || seq !== voiceSeq) return;
+      if (speechResult && speechResult.failed) {
+        /* Never go silent mid-reply without saying so. */
+        const code = speechResult.error && speechResult.error.code;
+        setVoiceState("error", code === "daily_limit_reached"
+          ? I18N[lang].voice.daily : I18N[lang].voice.provider);
+        voiceActive = false;
+        return;
+      }
       // Completed or interrupted: brief pause so speaker tail/echo
       // is not recorded, then listen again.
       await wait(300);
@@ -2266,7 +2442,11 @@ function voiceActionFor(text){
   if (/صحح|correct|korrigier/.test(t)) return "correct";
   if (/ترجم|translate|übersetz|uebersetz/.test(t)) return "translate";
   if (/اشرح|explain|erklär|erklaer/.test(t)) return "explain";
-  return "talk";
+  /* Conversation practice is opt-in. Ordinary Arabic speech must
+     stay an Arabic conversation, not become German practice. */
+  if (/(اتكلم|نتكلم|محادثة|تدرب|اتدرب).{0,24}(ألماني|الماني|بالألماني|بالالماني)|speak german|german conversation|auf deutsch sprechen|deutsch üben/.test(t))
+    return "talk";
+  return "";
 }
 async function startVoiceConversation(){
   if (voiceActive) return;
@@ -2345,6 +2525,7 @@ function stopVoiceConversation(hide = true){
     voiceAudioCtx = null;
     voiceAnalyser = null;
   }
+  if (activeVoiceAbort){ try { activeVoiceAbort.abort(); } catch (e) {} activeVoiceAbort = null; }
   if (activeVoiceSpeech){ activeVoiceSpeech.stop(); activeVoiceSpeech = null; }
   stopSpeaking();
   if (hide) $("voiceOverlay").hidden = true;
@@ -2358,9 +2539,10 @@ $("voiceLoginBtn").onclick = () => {
   showLogin(true);
 };
 $("voiceOrb").onclick = () => {
-  if (voiceState === "speaking") {
+  if (voiceState === "speaking" || voiceState === "thinking") {
+    if (activeVoiceAbort) { try { activeVoiceAbort.abort(); } catch (e) {} }
     if (activeVoiceSpeech) activeVoiceSpeech.stop();
-    stopSpeaking(); /* interrupt: the loop resumes listening */
+    stopSpeaking(); /* barge-in: the loop resumes listening */
     return;
   }
   if (voiceState === "listening" && voiceFinishTurn) {
