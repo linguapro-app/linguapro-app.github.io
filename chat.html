@@ -21,7 +21,7 @@
   html,body{height:100%}
   body{
     background:var(--bg); color:var(--text);
-    /* Inter for Latin/German/English; IBM Plex Sans Arabic for Arabic glyphs */
+    /* Inter for Latin-script languages (English, German, Spanish, French, Italian); IBM Plex Sans Arabic for Arabic glyphs */
     font-family:"IBM Plex Sans Arabic","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Tahoma,Arial,sans-serif;
     display:flex; flex-direction:column; overflow:hidden;
   }
@@ -518,7 +518,7 @@ const I18N = {
       login:"تسجيل الدخول", guestName:"زائر", guestEmail:"وضع المحاكاة"},
     placeholder:"اكتب رسالتك هنا…",
     voice:{title:"محادثة صوتية", start:"محادثة صوتية",
-      hint:"اتكلم عربي أو ألماني أو إنجليزي، وهيرد عليك بنفس الصوت. اسكت لحظة بعد ما تخلص وهيبعت لوحده، أو دوس الدايرة للإرسال. دوس عليها وهو بيتكلم عشان تقاطعه.",
+      hint:"اتكلم عربي أو أي لغة من لغاتك الخمسة — الإنجليزية والألمانية والإسبانية والفرنسية والإيطالية — وهيرد عليك بنفس اللغة وبنفس الصوت. اسكت لحظة بعد ما تخلص وهيبعت لوحده، أو دوس الدايرة للإرسال. دوس عليها وهو بيتكلم عشان تقاطعه.",
       listening:"بسمعك… اتكلم", transcribing:"بسمعك وبفهمك…", thinking:"بيفكر…",
       speaking:"بيتكلم… دوس للمقاطعة", end:"إنهاء المحادثة", login:"تسجيل الدخول",
       loginRequired:"المحادثة الصوتية محتاجة تسجيل دخول بحسابك عشان تشتغل بجد.",
@@ -544,7 +544,7 @@ const I18N = {
       helpText:["فعّل وضع من الأزرار اللي تحت (ترجم، اشرحها ببساطة، صححلي، اتكلم معايا) وبعدين اكتب رسالتك، أو اسأل على طول من غير وضع.",
         "زرار الاستماع بيقرا الرد كله، وسماعة المثال بتقرا الجملة لوحدها.",
         "تقدر تبعت صورة أو PDF أو ملف نصي لحد 10 ميجا وتسأل عنه أو تطلب شرحه.",
-        "زرار المحادثة الصوتية فوق أو المايك تحت بيخليك تتكلم عربي أو ألماني أو إنجليزي، والرد بيوصلك مكتوب وبنفس الصوت.",
+        "زرار المحادثة الصوتية فوق أو المايك تحت بيخليك تتكلم عربي أو أي لغة من لغاتك الخمسة — الإنجليزية والألمانية والإسبانية والفرنسية والإيطالية — والرد بيوصلك مكتوب وبنفس الصوت.",
         "محادثاتك بتتحفظ في حسابك وتقدر ترجعلها من القائمة اللي على الجنب."]},
     chips:[
       {id:"translate", label:"ترجم"},
@@ -554,14 +554,14 @@ const I18N = {
     ],
     actions:{copy:"نسخ", listen:"استماع", stop:"إيقاف", copied:"اتنسخ ✓",},
     chats:[
-      {t:"الفرق بين Perfekt و Präteritum", d:"الآن"},
-      {t:"محادثة ألماني — طلب طعام", d:"أمس"},
-      {t:"ترجمة نص إلى الألمانية", d:"أمس"},
-      {t:"قواعد: حالة Dativ", d:"قبل 3 أيام"},
-      {t:"مفردات السفر بالفرنسية", d:"قبل أسبوع"}
+      {t:"محادثة بالإسبانية — طلب طعام", d:"الآن"},
+      {t:"قواعد فرنسية — أدوات التعريف", d:"أمس"},
+      {t:"ترجمة جملة إلى الإيطالية", d:"أمس"},
+      {t:"تصحيح جملة بالإنجليزية", d:"قبل 3 أيام"},
+      {t:"الفرق بين Perfekt و Präteritum", d:"قبل أسبوع"}
     ],
-    welcome:"أهلاً بيك 👋 أنا لينجو، صاحبك في تعلم اللغات. اسألني عن قاعدة، ابعتلي جملة أصححها، أو اتكلم معايا بالألماني.",
-    welcomeNamed:"أهلاً يا {name} 👋 أنا لينجو، صاحبك في تعلم اللغات. اسألني عن قاعدة، ابعتلي جملة أصححها، أو اتكلم معايا بالألماني."
+    welcome:"أهلاً بيك 👋 أنا لينجو، صاحبك في تعلم اللغات. اسألني عن قاعدة، ابعتلي جملة أصححها، أو اتكلم معايا باللغة اللي بتتعلمها.",
+    welcomeNamed:"أهلاً يا {name} 👋 أنا لينجو، صاحبك في تعلم اللغات. اسألني عن قاعدة، ابعتلي جملة أصححها، أو اتكلم معايا باللغة اللي بتتعلمها."
   },
   en: {
     dir:"ltr", lang:"en",
@@ -579,7 +579,7 @@ const I18N = {
       login:"Log in", guestName:"Guest", guestEmail:"Simulation mode"},
     placeholder:"Write your message…",
     voice:{title:"Voice conversation", start:"Voice conversation",
-      hint:"Speak Arabic, German or English and it will reply in the same voice. Pause when you finish and it sends by itself, or tap the circle to send. Tap it while it speaks to interrupt.",
+      hint:"Speak Arabic or any of your five learning languages — English, German, Spanish, French or Italian — and it will reply in the same language and voice. Pause when you finish and it sends by itself, or tap the circle to send. Tap it while it speaks to interrupt.",
       listening:"Listening… speak now", transcribing:"Understanding…", thinking:"Thinking…",
       speaking:"Speaking… tap to interrupt", end:"End conversation", login:"Log in",
       loginRequired:"Voice conversation needs you to log in with your account to work for real.",
@@ -605,7 +605,7 @@ const I18N = {
       helpText:["Turn on a mode below (Translate, Explain simply, Correct me, Talk with me) then write your message, or just ask directly.",
         "The Listen button reads the whole reply; the example speaker reads just that sentence.",
         "You can send an image, PDF or text file up to 10 MB and ask about it or get it explained.",
-        "The voice button above or the microphone below lets you speak Arabic, German or English; replies arrive as text and in the same voice.",
+        "The voice button above or the microphone below lets you speak Arabic or any of your five learning languages — English, German, Spanish, French or Italian; replies arrive as text and in the same voice.",
         "Your conversations are saved to your account and listed in the side drawer."]},
     chips:[
       {id:"translate", label:"Translate"},
@@ -615,14 +615,14 @@ const I18N = {
     ],
     actions:{copy:"Copy", listen:"Listen", stop:"Stop", copied:"Copied ✓",},
     chats:[
-      {t:"Perfekt vs Präteritum", d:"Now"},
-      {t:"German conversation — ordering food", d:"Yesterday"},
-      {t:"Translate a text to German", d:"Yesterday"},
-      {t:"Grammar: the Dativ case", d:"3 days ago"},
-      {t:"Travel vocabulary in French", d:"A week ago"}
+      {t:"Spanish conversation — ordering food", d:"Now"},
+      {t:"French grammar — articles", d:"Yesterday"},
+      {t:"Translate a sentence to Italian", d:"Yesterday"},
+      {t:"Correct an English sentence", d:"3 days ago"},
+      {t:"Perfekt vs Präteritum", d:"A week ago"}
     ],
-    welcome:"Hey 👋 I'm Lingo, your language-learning buddy. Ask me about a grammar rule, send me a sentence to correct, or chat with me in German.",
-    welcomeNamed:"Hey {name} 👋 I'm Lingo, your language-learning buddy. Ask me about a grammar rule, send me a sentence to correct, or chat with me in German."
+    welcome:"Hey 👋 I'm Lingo, your language-learning buddy. Ask me about a grammar rule, send me a sentence to correct, or chat with me in the language you're learning.",
+    welcomeNamed:"Hey {name} 👋 I'm Lingo, your language-learning buddy. Ask me about a grammar rule, send me a sentence to correct, or chat with me in the language you're learning."
   }
 };
 
@@ -630,82 +630,97 @@ const I18N = {
 function replyFor(text, lang, action){
   const t = text.toLowerCase();
   const ar = lang === "ar";
-  const wantsCorrect = action ? action === "correct" : /صحح|correct/.test(t);
-  const wantsTranslate = action ? action === "translate" : /ترجم|translate|ازاي اقول|إزاي أقول|how do i say/.test(t);
-  const wantsTalk = action ? action === "talk" : /اتكلم|محادثة|نتدرب|talk|practice|conversation|مطعم|restaurant/.test(t);
-  const grammar = action ? action === "explain" : /perfekt|präteritum|praeteritum|قاعدة|اشرح|explain|dativ|akkusativ|nominativ/.test(t);
-
+  /* Simulation is language-neutral: it follows the language named in
+     the message (any of the five equally) and otherwise asks which
+     language, instead of assuming German. */
+  const named =
+    /إنجليزي|انجليزي|english/.test(t) ? "en" :
+    /ألماني|الماني|german|deutsch/.test(t) ? "de" :
+    /إسباني|اسباني|spanish|español|espanol/.test(t) ? "es" :
+    /فرنساوي|فرنسي|french|français|francais/.test(t) ? "fr" :
+    /إيطالي|ايطالي|italian|italiano/.test(t) ? "it" : "";
+  const SIM = {
+    en:{wrong:"I want a coffee please.", right:'I <span class="hl">would like</span> a coffee, please.',
+      whyAr:"«would like» أمهذب وطبيعية أكتر من «want» لما تطلب حاجة.",
+      whyEn:"“would like” is politer and more natural than “want” when ordering.",
+      sent:"I would like a coffee, please.", greet:"Hello! What would you like to order?",
+      greetTrAr:"مرحبًا! ماذا تود أن تطلب؟", greetTrEn:"Hello! What would you like to order?"},
+    de:{wrong:"Ich möchte ein Schnitzel und Wasser.", right:'Ich <span class="hl">hätte gern</span> ein Schnitzel mit Pommes, bitte.',
+      whyAr:"في المطاعم بنستخدم «Ich hätte gern» لطلب الأكل بأسلوب مهذّب وطبيعي.",
+      whyEn:"In restaurants, “Ich hätte gern” is the polite, natural way to order food.",
+      sent:"Ich hätte gern einen Kaffee, bitte.", greet:"Guten Tag! Was möchten Sie bestellen?",
+      greetTrAr:"مرحبًا! ماذا تود أن تطلب؟", greetTrEn:"Hello! What would you like to order?"},
+    es:{wrong:"Yo quiero un café.", right:'<span class="hl">Quisiera</span> un café, por favor.',
+      whyAr:"«quisiera» أمهذب من «quiero» لما تطلب حاجة في مطعم أو كافيه.",
+      whyEn:"“quisiera” is politer than “quiero” when ordering in a restaurant or café.",
+      sent:"Quisiera un café, por favor.", greet:"¡Hola! ¿Qué desea pedir?",
+      greetTrAr:"مرحبًا! ماذا تود أن تطلب؟", greetTrEn:"Hello! What would you like to order?"},
+    fr:{wrong:"Je veux un café.", right:'Je <span class="hl">voudrais</span> un café, s\'il vous plaît.',
+      whyAr:"«je voudrais» أمهذب من «je veux» لما تطلب حاجة.",
+      whyEn:"“je voudrais” is politer than “je veux” when ordering something.",
+      sent:"Je voudrais un café, s'il vous plaît.", greet:"Bonjour ! Que souhaitez-vous commander ?",
+      greetTrAr:"مرحبًا! ماذا تود أن تطلب؟", greetTrEn:"Hello! What would you like to order?"},
+    it:{wrong:"Io voglio un caffè.", right:'<span class="hl">Vorrei</span> un caffè, per favore.',
+      whyAr:"«vorrei» أمهذب من «voglio» لما تطلب حاجة.",
+      whyEn:"“vorrei” is politer than “voglio” when ordering something.",
+      sent:"Vorrei un caffè, per favore.", greet:"Buongiorno! Che cosa desidera ordinare?",
+      greetTrAr:"مرحبًا! ماذا تود أن تطلب؟", greetTrEn:"Hello! What would you like to order?"}
+  };
+  const wantsCorrect = action ? action === "correct" : /صحح|correct|corrige|correggi|korrigier/.test(t);
+  const wantsTranslate = action ? action === "translate" : /ترجم|translate|traduce|traduis|traduci|übersetz|ازاي اقول|إزاي أقول|how do i say/.test(t);
+  const wantsTalk = action ? action === "talk" : /اتكلم|محادثة|نتدرب|talk|practice|conversation|hablar|parler|parlare|مطعم|restaurant/.test(t);
+  const grammar = action ? action === "explain" : /قاعدة|اشرح|explain|explica|explique|spiega|erklär|grammar|gramática|grammaire|grammatica/.test(t);
+  const ex = SIM[named];
+  if ((wantsCorrect || wantsTranslate || wantsTalk || grammar) && !ex){
+    return ar ? [{p:"تمام! دي بروفة، فقولّي اللغة اللي عايزها — إنجليزي، ألماني، إسباني، فرنساوي ولا إيطالي — وأنا أكمل معاك بيها على طول."}]
+              : [{p:"Sure! This is a proof, so tell me which language — English, German, Spanish, French or Italian — and I'll continue in that language."}];
+  }
   if (wantsCorrect){
     return ar ? [
       {p:"تمام، دي جملتك بعد التصحيح:"},
-      {correction:{
-        head:"تصحيح",
-        wrong:"Ich möchte ein Schnitzel und Wasser.",
-        right:'Ich <span class="hl">hätte gern</span> ein Schnitzel mit Pommes, bitte.',
-        why:'في المطاعم بنستخدم «Ich hätte gern» لطلب الأكل بأسلوب مهذّب وطبيعي، بدل «Ich möchte» اللي بتتقال أكتر للرغبات العامة.'
-      }},
+      {correction:{head:"تصحيح", wrong:ex.wrong, right:ex.right, why:ex.whyAr}},
       {p:"اكتب جملة تانية من عندك وأنا أصلّحها لك بنفس الطريقة."}
     ] : [
       {p:"Sure — here is your sentence corrected:"},
-      {correction:{
-        head:"Correction",
-        wrong:"Ich möchte ein Schnitzel und Wasser.",
-        right:'Ich <span class="hl">hätte gern</span> ein Schnitzel mit Pommes, bitte.',
-        why:'In restaurants, “Ich hätte gern” is the polite, natural way to order food, instead of “Ich möchte”, which is used more for general wishes.'
-      }},
+      {correction:{head:"Correction", wrong:ex.wrong, right:ex.right, why:ex.whyEn}},
       {p:"Write another sentence of your own and I'll correct it the same way."}
     ];
   }
   if (wantsTranslate){
     return ar ? [
       {p:"تتقال كده:"},
-      {example:{sent:"Ich hätte gern einen Kaffee, bitte.", trans:"أريد قهوة، من فضلك."}},
-      {p:'وكلمة <span class="hl">gern</span> هنا هي اللي بتخلي الطلب مهذّب وطبيعي. تحب أترجم لك جملة تانية؟'}
+      {example:{sent:ex.sent, trans:"أريد قهوة، من فضلك."}},
+      {p:"تحب أترجم لك جملة تانية بنفس اللغة، ولا لغة تانية من لغاتك الخمسة؟"}
     ] : [
       {p:"You can say it like this:"},
-      {example:{sent:"Ich hätte gern einen Kaffee, bitte.", trans:"I would like a coffee, please."}},
-      {p:'The word <span class="hl">gern</span> is what makes the request sound polite and natural. Want me to translate another sentence?'}
+      {example:{sent:ex.sent, trans:"I would like a coffee, please."}},
+      {p:"Want another sentence in the same language, or one of your other languages?"}
     ];
   }
   if (wantsTalk){
     return ar ? [
       {p:"تمام! يلا نتدرب على طلب الأكل في المطعم. أنا النادل، وانت الزبون:"},
-      {de:"Guten Tag! Was möchten Sie bestellen?", tr:"مرحبًا! ماذا تود أن تطلب؟"},
-      {p:"رد عليّا بالألماني، ولو غلطت هكمّل معاك عادي — التصحيح بس لو طلبته."}
+      {de:ex.greet, tr:ex.greetTrAr},
+      {p:"رد عليّا بنفس اللغة، ولو غلطت هكمّل معاك عادي — التصحيح بس لو طلبته."}
     ] : [
       {p:"Great! Let's practice ordering food at a restaurant. I'm the waiter, you're the customer:"},
-      {de:"Guten Tag! Was möchten Sie bestellen?", tr:"Hello! What would you like to order?"},
-      {p:"Reply to me in German. If you make a mistake I'll just keep going — correction only if you ask for it."}
+      {de:ex.greet, tr:ex.greetTrEn},
+      {p:"Reply in the same language. If you make a mistake I'll just keep going — correction only if you ask for it."}
     ];
   }
   if (grammar){
     return ar ? [
-      {p:"الـ Perfekt والـ Präteritum الاتنين معناهم الماضي في الألماني، لكن استخدامهم مختلف:"},
-      {ul:[
-        'الـ <b>Perfekt</b> هو الأكثر استخدامًا في الكلام اليومي والمحادثة، وبيتكوّن من <span class="hl">haben</span> أو <span class="hl">sein</span> + التصريف التالت للفعل في آخر الجملة.',
-        'أما الـ <b>Präteritum</b> فهو مخصص أكتر للكتابة والسرد، زي القصص والأخبار والنصوص الرسمية.'
-      ]},
-      {example:{sent:'Ich <span class="hl">habe</span> gestern einen Film <span class="hl">gesehen</span>.', trans:"لقد شاهدتُ فيلمًا أمس."}},
-      {p:"باختصار: لو بتتكلم مع حد عادي في حياتك اليومية، استخدم الـ Perfekt. ولو بتكتب قصة أو وصف لحدث في الماضي في نص، استخدم الـ Präteritum."},
-      {p:"تحب أعملك أمثلة أكتر على الفرق بينهم في مواقف من حياتك اليومية؟"}
+      {p:"تمام، دي بروفة فالشرح الحقيقي بييجي بعد تسجيل الدخول. جرّب تسأل عن أي قاعدة في أي لغة من لغاتك الخمسة، أو فعّل وضع «ترجم» أو «اتكلم معايا» واكتب اللغة اللي عايزها."}
     ] : [
-      {p:"Perfekt and Präteritum both mean the past in German, but they're used differently:"},
-      {ul:[
-        '<b>Perfekt</b> is the one used most in everyday speech and conversation, formed with <span class="hl">haben</span> or <span class="hl">sein</span> + the past participle at the end of the sentence.',
-        '<b>Präteritum</b> is used more in writing and narration, like stories, news and formal texts.'
-      ]},
-      {example:{sent:'Ich <span class="hl">habe</span> gestern einen Film <span class="hl">gesehen</span>.', trans:"I watched a film yesterday."}},
-      {p:"In short: talking to someone in daily life, use Perfekt. Writing a story or describing a past event in a text, use Präteritum."},
-      {p:"Want more examples of the difference in everyday situations?"}
+      {p:"This is a proof, so the real explanation comes after logging in. Ask about any grammar rule in any of your five languages, or turn on “Translate” or “Talk with me” and name the language."}
     ];
   }
   return ar ? [
-    {p:"تمام، فهمتك. دي بروفة فالردود جاهزة للتجربة، لكن جرّب تسألني عن قاعدة زي الفرق بين Perfekt و Präteritum، أو فعّل وضع «ترجم» أو «اتكلم معايا» واكتب رسالتك."}
+    {p:"تمام، فهمتك. دي بروفة فالردود جاهزة للتجربة، لكن جرّب تسألني عن قاعدة في أي لغة من لغاتك الخمسة — إنجليزي، ألماني، إسباني، فرنساوي، إيطالي — أو فعّل وضع «ترجم» أو «اتكلم معايا» واكتب رسالتك."}
   ] : [
-    {p:"Got it. This is a proof, so replies are canned for trying — but ask me about a rule like Perfekt vs Präteritum, or turn on the “Translate” or “Talk with me” mode and write your message."}
+    {p:"Got it. This is a proof, so replies are canned for trying — but ask me about a rule in any of your five languages — English, German, Spanish, French, Italian — or turn on “Translate” or “Talk with me” and write your message."}
   ];
 }
-
 
 let lang = "ar";
 const $ = id => document.getElementById(id);
@@ -955,9 +970,8 @@ function pickVoice(langCode){
   return cands.sort((a,b) => score(b) - score(a))[0];
 }
 function detectLang(text){
-  if (/[؀-ۿ]/.test(text)) return "ar-EG";
-  if (/[äöüßÄÖÜ]|(ich|und|die|das|der|ist|nicht|ein|eine|mit|für|auf|gern|bitte|danke|habe|haben|sein)/i.test(text)) return "de-DE";
-  return lang === "en" ? "en-US" : "de-DE";
+  if (/[\u0600-\u06FF]/.test(text)) return "ar-EG";
+  return {en:"en-US", de:"de-DE", es:"es-ES", fr:"fr-FR", it:"it-IT"}[detectForeign(text)] || (lang === "en" ? "en-US" : "ar-EG");
 }
 /* Neural voice first (Gemini TTS via the tts Edge Function): real,
    clear, correct pronunciation, same on every phone. Browser voices
@@ -977,13 +991,22 @@ function cleanSpeakText(t){
     .replace(/\s+/g, " ").trim();
 }
 function detectForeign(text){
+  /* All five learning languages scored the same way; no language is
+     the default. Unknown Latin text falls back to the UI language. */
   const t = " " + text.toLowerCase() + " ";
-  if (/[äöüß]|\b(ich|und|die|das|der|den|ist|nicht|ein|eine|einen|mit|für|auf|gern|bitte|danke|habe|haben|sein|guten|morgen|ja|nein|wie|geht|heute|gestern)\b/.test(t)) return "de";
-  if (/[ñ¿¡]|\b(gracias|hola|buenos|por favor|el|la|los|las|una|quiero)\b/.test(t)) return "es";
-  if (/[çàèê]|\b(merci|bonjour|je|vous|avec|pour|est|les|des)\b/.test(t)) return "fr";
-  if (/\b(grazie|ciao|buongiorno|per favore|il|lo|gli|sono)\b/.test(t)) return "it";
-  if (/\b(the|is|are|you|please|thank|thanks|hello|good|morning|i|we|this|that|with|for)\b/.test(t)) return "en";
-  return lang === "en" ? "en" : "de";
+  const rules = {
+    en: /\b(the|is|are|you|please|thank|thanks|hello|good|morning|i|we|this|that|with|for|want|would|like)\b/g,
+    de: /[äöüß]|\b(ich|und|die|das|der|den|ist|nicht|ein|eine|einen|mit|für|auf|gern|bitte|danke|habe|haben|sein|guten|morgen|ja|nein|wie|geht|heute|gestern|möchte)\b/g,
+    es: /[ñ¿¡]|\b(gracias|hola|buenos|buenas|por favor|quiero|quisiera|el|la|los|las|una|uno|con|para|hoy|ayer|mañana)\b/g,
+    fr: /[çàèêëîïôùû]|\b(merci|bonjour|je|vous|avec|pour|est|les|des|une|voudrais|aujourd'hui|hier|demain|s'il vous plaît)\b/g,
+    it: /[àèéìòù]|\b(grazie|ciao|buongiorno|per favore|il|lo|la|gli|le|sono|vorrei|oggi|ieri|domani|con|una|uno)\b/g
+  };
+  let best = "", bestScore = 0;
+  for (const code of Object.keys(rules)){
+    const score = (t.match(rules[code]) || []).length;
+    if (score > bestScore){ best = code; bestScore = score; }
+  }
+  return best || (lang === "en" ? "en" : "ar");
 }
 function segmentLang(text){
   const ar = (text.match(/[؀-ۿ]/g) || []).length;
@@ -2138,7 +2161,7 @@ $("fileInput").addEventListener("change", async (event) => {
 /* ---------- voice conversation ----------
    Tap the header waveform or composer mic: the phone records with
    voice-activity detection, the stt Edge Function transcribes on the
-   server (Groq Whisper, auto Arabic/German/English), the transcript
+   server (Groq Whisper, auto Arabic/English/German/Spanish/French/Italian), the transcript
    goes through the normal chat (saved like text, counts one daily
    message), the reply streams as text and is spoken whole in the
    same neural Sulafat voice, then listening resumes. Tap the orb
@@ -2312,7 +2335,7 @@ async function transcribeVoice(recording){
   if (recording.peakLevel) form.append("peakLevel", String(recording.peakLevel));
   form.append("uiLang", lang);
   form.append("action", activeMode || "");
-  form.append("preferredLang", lang); /* UI language biases detection; clear German still wins */
+  form.append("preferredLang", lang); /* UI language biases detection; clear speech in any of the five learning languages wins equally */
   form.append("file", recording.blob, "voice." + ext);
   let res;
   try {
@@ -2439,12 +2462,12 @@ async function voiceLoop(seq){
 }
 function voiceActionFor(text){
   const t = String(text || "").toLowerCase();
-  if (/صحح|correct|korrigier/.test(t)) return "correct";
-  if (/ترجم|translate|übersetz|uebersetz/.test(t)) return "translate";
-  if (/اشرح|explain|erklär|erklaer/.test(t)) return "explain";
-  /* Conversation practice is opt-in. Ordinary Arabic speech must
-     stay an Arabic conversation, not become German practice. */
-  if (/(اتكلم|نتكلم|محادثة|تدرب|اتدرب).{0,24}(ألماني|الماني|بالألماني|بالالماني)|speak german|german conversation|auf deutsch sprechen|deutsch üben/.test(t))
+  if (/صحح|correct|korrigier|corrige|correggi/.test(t)) return "correct";
+  if (/ترجم|translate|übersetz|uebersetz|traduce|traduis|traduci/.test(t)) return "translate";
+  if (/اشرح|explain|erklär|erklaer|explica|explique|spiega/.test(t)) return "explain";
+  /* Conversation practice is opt-in and language-neutral: any of the
+     five learning languages can be named, none is assumed. */
+  if (/(اتكلم|نتكلم|محادثة|تدرب|اتدرب).{0,28}(إنجليزي|انجليزي|ألماني|الماني|إسباني|اسباني|فرنساوي|فرنسي|إيطالي|ايطالي)|speak (english|german|spanish|french|italian)|(english|german|spanish|french|italian) conversation|auf deutsch sprechen|deutsch üben|hablar español|parler français|parlare italiano/.test(t))
     return "talk";
   return "";
 }
