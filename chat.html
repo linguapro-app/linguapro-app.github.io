@@ -112,6 +112,7 @@
     transition:border-color .15s,background .15s;
   }
   .chip:hover{border-color:var(--emerald-dark);background:var(--panel2)}
+  .chip.on{border-color:var(--emerald);background:rgba(58,201,148,.16);color:var(--emerald);font-weight:700}
   .chip svg{width:16px;height:16px;color:var(--emerald)}
   .composer{
     display:flex;align-items:flex-end;gap:8px;
@@ -406,7 +407,7 @@ const I18N = {
       {t:"قواعد: حالة Dativ", d:"قبل 3 أيام"},
       {t:"مفردات السفر بالفرنسية", d:"قبل أسبوع"}
     ],
-    welcome:"أهلًا بيك 👋 أنا مساعدك في اللغات. اسألني عن قاعدة، أو اطلب ترجمة، أو اتدرب معايا على محادثة. جرّب الأزرار اللي تحت أو اكتب سؤالك على طول."
+    welcome:"أهلًا بيك 👋 أنا مساعدك في اللغات. اسألني عن قاعدة، أو اطلب ترجمة، أو اتدرب معايا على محادثة. فعّل وضع من الأزرار اللي تحت واكتب رسالتك، أو اسأل على طول."
   },
   en: {
     dir:"ltr", lang:"en",
@@ -448,13 +449,13 @@ const I18N = {
 };
 
 /* Simulated reply blocks. Each block: {html} rendered per-paragraph with dir=auto. */
-function replyFor(text, lang){
+function replyFor(text, lang, action){
   const t = text.toLowerCase();
   const ar = lang === "ar";
-  const wantsCorrect = /صحح|correct/.test(t);
-  const wantsTranslate = /ترجم|translate|ازاي اقول|إزاي أقول|how do i say/.test(t);
-  const wantsTalk = /اتكلم|محادثة|نتدرب|talk|practice|conversation|مطعم|restaurant/.test(t);
-  const grammar = /perfekt|präteritum|praeteritum|قاعدة|اشرح|explain|dativ|akkusativ|nominativ/.test(t);
+  const wantsCorrect = action ? action === "correct" : /صحح|correct/.test(t);
+  const wantsTranslate = action ? action === "translate" : /ترجم|translate|ازاي اقول|إزاي أقول|how do i say/.test(t);
+  const wantsTalk = action ? action === "talk" : /اتكلم|محادثة|نتدرب|talk|practice|conversation|مطعم|restaurant/.test(t);
+  const grammar = action ? action === "explain" : /perfekt|präteritum|praeteritum|قاعدة|اشرح|explain|dativ|akkusativ|nominativ/.test(t);
 
   if (wantsCorrect){
     return ar ? [
@@ -521,16 +522,12 @@ function replyFor(text, lang){
     ];
   }
   return ar ? [
-    {p:"تمام، فهمتك. دي بروفة فالردود جاهزة للتجربة، لكن جرّب تسألني عن قاعدة زي الفرق بين Perfekt و Präteritum، أو دوس «ترجم» أو «اتكلم معايا» وهتشوف الشكل الحقيقي للرد."}
+    {p:"تمام، فهمتك. دي بروفة فالردود جاهزة للتجربة، لكن جرّب تسألني عن قاعدة زي الفرق بين Perfekt و Präteritum، أو فعّل وضع «ترجم» أو «اتكلم معايا» واكتب رسالتك."}
   ] : [
-    {p:"Got it. This is a proof, so replies are canned for trying — but ask me about a rule like Perfekt vs Präteritum, or tap “Translate” or “Talk with me” to see the real reply format."}
+    {p:"Got it. This is a proof, so replies are canned for trying — but ask me about a rule like Perfekt vs Präteritum, or turn on the “Translate” or “Talk with me” mode and write your message."}
   ];
 }
 
-const CHIP_PROMPTS = {
-  ar:{translate:"إزاي أقول «أريد قهوة من فضلك» بالألماني؟", explain:"اشرح لي الفرق بين Perfekt و Präteritum ببساطة", correct:"صححلي الجملة دي: Ich möchte ein Schnitzel und Wasser.", talk:"اتكلم معايا بالألماني، عايز أتدرب على طلب الأكل في مطعم"},
-  en:{translate:"How do I say “I would like a coffee, please” in German?", explain:"Explain Perfekt vs Präteritum simply", correct:"Correct this sentence: Ich möchte ein Schnitzel und Wasser.", talk:"Talk with me in German — I want to practice ordering food"}
-};
 
 let lang = "ar";
 const $ = id => document.getElementById(id);
@@ -627,18 +624,47 @@ function wireActions(root){
         if (navigator.clipboard) navigator.clipboard.writeText(text).catch(()=>{});
         flash(label, a.copied, a.copy);
       } else if (btn.dataset.act === "listen"){
-        speak(root.innerText.split("\n")[0]);
+        const ex = root.querySelector("[data-speak]");
+        speak(ex ? ex.dataset.speak : ((root.querySelector(".de") || {}).textContent || root.innerText.split("\n")[0]));
       }
     };
   });
 }
 function flash(label, on, off){ label.textContent = on; setTimeout(()=>label.textContent = off, 1400); }
+let voices = [];
+function loadVoices(){ try{ voices = speechSynthesis.getVoices(); }catch(e){} }
+if ("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged = loadVoices; }
+function pickVoice(langCode){
+  const vs = voices.length ? voices : speechSynthesis.getVoices();
+  const pref = langCode.slice(0,2).toLowerCase();
+  const cands = vs.filter(v => v.lang && v.lang.toLowerCase().startsWith(pref));
+  if (!cands.length) return null;
+  const score = v => {
+    let s = 0; const n = (v.name || "").toLowerCase();
+    if (v.lang.toLowerCase() === langCode.toLowerCase()) s += 4;
+    if (/google/.test(n)) s += 3;
+    if (/natural|neural|premium|enhanced/.test(n)) s += 3;
+    if (/microsoft/.test(n) && /online/.test(n)) s += 2;
+    if (!v.localService) s += 1;
+    return s;
+  };
+  return cands.sort((a,b) => score(b) - score(a))[0];
+}
+function detectLang(text){
+  if (/[؀-ۿ]/.test(text)) return "ar-EG";
+  if (/[äöüßÄÖÜ]|(ich|und|die|das|der|ist|nicht|ein|eine|mit|für|auf|gern|bitte|danke|habe|haben|sein)/i.test(text)) return "de-DE";
+  return lang === "en" ? "en-US" : "de-DE";
+}
 function speak(text){
   try{
+    text = (text || "").trim(); if (!text) return;
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = /[؀-ۿ]/.test(text) ? "ar-EG" : "de-DE";
+    u.lang = detectLang(text);
+    const v = pickVoice(u.lang);
+    if (v){ u.voice = v; u.lang = v.lang; }
+    u.rate = 0.95;
     speechSynthesis.cancel(); speechSynthesis.speak(u);
-  }catch(e){/* proof: speech is optional */}
+  }catch(e){/* speech is optional */}
 }
 
 
@@ -849,7 +875,7 @@ function updateProofNote(){
 }
 
 let history = [];
-let pendingAction = "";
+let activeMode = "";
 
 function renderLite(text){
   const parts = text.split(/:::example\s*\n?([\s\S]*?)(?:\n:::|$)/g);
@@ -978,9 +1004,9 @@ async function send(text){
   if (!text || busy) return;
   input.value = ""; autoGrow(); updateSend();
   addUser(text);
-  const action = pendingAction; pendingAction = "";
+  const action = activeMode;
   if (await ensureFreshToken() && await streamReal(text, action)) return;
-  await streamReply(replyFor(text, lang));
+  await streamReply(replyFor(text, lang, action));
 }
 function updateSend(){ sendBtn.disabled = busy || !input.value.trim(); }
 function autoGrow(){
@@ -1007,7 +1033,7 @@ function openDrawer(o){
 $("menuBtn").onclick = ()=> openDrawer(true);
 overlay.onclick = ()=> openDrawer(false);
 function newChat(){
-  history = [];
+  history = []; activeMode = ""; renderChips();
   wrap.innerHTML = "";
   openDrawer(false);
   streamReply([{p: I18N[lang].welcome}]);
@@ -1024,9 +1050,9 @@ function renderChips(){
     talk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
   };
   $("chips").innerHTML = I18N[lang].chips.map(c =>
-    `<button class="chip" data-chip="${c.id}">${icons[c.id]}<span>${c.label}</span></button>`).join("");
+    `<button class="chip${activeMode===c.id?" on":""}" data-chip="${c.id}" aria-pressed="${activeMode===c.id}">${icons[c.id]}<span>${c.label}</span></button>`).join("");
   $("chips").querySelectorAll("[data-chip]").forEach(b=>{
-    b.onclick = ()=>{ pendingAction = b.dataset.chip; send(CHIP_PROMPTS[lang][b.dataset.chip]); };
+    b.onclick = ()=>{ activeMode = activeMode === b.dataset.chip ? "" : b.dataset.chip; renderChips(); input.focus(); };
   });
 }
 function renderChatList(){
