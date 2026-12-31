@@ -399,7 +399,6 @@
     </button>
     <div class="voice-status" id="voiceStatus" role="status" aria-live="polite"></div>
     <div class="voice-transcript">
-      <div class="voice-line" id="voiceUserLine" hidden><b id="voiceYouLabel"></b><span id="voiceUserText" dir="auto"></span></div>
       <div class="voice-line" id="voiceAssistantLine" hidden><b id="voiceAssistantLabel"></b><span id="voiceAssistantText" dir="auto"></span></div>
     </div>
     <div class="voice-actions">
@@ -1101,20 +1100,38 @@ function browserSpeakSegment(seg){
     }catch(e){ resolve(); }
   });
 }
+const TTS_VOICE_VERSION = "sulafat-lite-v2"; /* one pinned voice; busts old fallback audio */
 async function fetchTts(seg, token){
-  const cacheKey = seg.mode + "\n" + seg.lang + "\n" + seg.text;
+  const cacheKey = TTS_VOICE_VERSION + "\n" + seg.mode + "\n" + seg.lang + "\n" + seg.text;
   if (ttsCache.has(cacheKey)) return ttsCache.get(cacheKey);
   const res = await fetch(SUPABASE_URL + "/functions/v1/tts", {
     method: "POST",
     headers: {"Content-Type": "application/json",
               "Authorization": "Bearer " + token},
     body: JSON.stringify({text: seg.text, lang: seg.lang, mode: seg.mode,
+      voice: seg.mode === "voice",
       requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()))})
   });
-  if (!res.ok) throw new Error("tts " + res.status);
-  const url = URL.createObjectURL(await res.blob());
-  ttsCache.set(cacheKey, url);
-  return url;
+  if (!res.ok){
+    const err = new Error("tts " + res.status);
+    err.status = res.status;
+    throw err;
+  }
+  const entry = {
+    url: URL.createObjectURL(await res.blob()),
+    model: res.headers.get("x-tts-model") || "",
+    voice: res.headers.get("x-tts-voice") || ""
+  };
+  ttsCache.set(cacheKey, entry);
+  return entry;
+}
+async function fetchTtsWithRetry(seg, token){
+  try { return await fetchTts(seg, token); }
+  catch (e) {
+    if (e && e.status === 429) throw e; /* quota: never retry */
+    await wait(250);
+    return fetchTts(seg, token); /* same pinned voice, one retry */
+  }
 }
 function playUrl(url){
   return new Promise(resolve => {
@@ -1128,13 +1145,13 @@ function playUrl(url){
     ttsAudio.play().catch(done);
   });
 }
-async function speakSegments(segments, btn){
+async function speakSegments(segments, btn, opts = {}){
   segments = (segments || []).filter(sg => sg.text);
   if (!segments.length) return {completed:false, interrupted:false};
-  if (activeSpeakBtn === btn){
+  if (activeSpeakBtn === btn && !opts.voiceMode){
     stopSpeaking();
     return {completed:false, interrupted:true};
-  } /* second tap stops */
+  } /* second tap stops (listen buttons) */
   stopSpeaking();
   const seq = ++speakSeq;
   activeSpeakBtn = btn;
@@ -1142,23 +1159,156 @@ async function speakSegments(segments, btn){
   let token = "";
   try{
     if (typeof ensureFreshToken === "function") await ensureFreshToken();
-    token = (typeof session !== "undefined" && session && session.access_token) || "";
+    token = (typeof CHAT_CONFIG !== "undefined" && CHAT_CONFIG.accessToken) || "";
   }catch(e){ token = ""; }
   if (seq !== speakSeq) return {completed:false, interrupted:true};
-  let nextFetch = token ? fetchTts(segments[0], token).catch(() => null) : null;
+  /* Prefetch up to 3 segments in parallel so playback never waits on
+     generation between sentences. Logged-in playback NEVER falls
+     back to the browser voice — that changed the speaker mid-reply.
+     Browser voice remains only for guest/simulation (no token). */
+  const fetches = segments.map(() => null);
+  const startFetch = i => {
+    if (token && i < segments.length && !fetches[i])
+      fetches[i] = fetchTtsWithRetry(segments[i], token)
+        .then(entry => ({entry}), error => ({error}));
+  };
+  for (let i = 0; i < Math.min(2, segments.length); i++) startFetch(i);
+  const spoken = [];
   for (let i = 0; i < segments.length; i++){
-    const url = nextFetch ? await nextFetch : null;
-    if (seq !== speakSeq) return {completed:false, interrupted:true};
-    nextFetch = (token && i + 1 < segments.length)
-      ? fetchTts(segments[i + 1], token).catch(() => null) : null;
+    startFetch(i + 2);
+    const got = fetches[i] ? await fetches[i] : null;
+    if (seq !== speakSeq) return {completed:false, interrupted:true, spoken};
     setSpeakState(btn, "playing");
-    if (url) await playUrl(url);
-    else await browserSpeakSegment(segments[i]);
-    if (seq !== speakSeq) return {completed:false, interrupted:true};
+    if (got && got.entry){
+      spoken.push({model: got.entry.model, voice: got.entry.voice, lang: segments[i].lang});
+      await playUrl(got.entry.url);
+    } else if (!token) {
+      await browserSpeakSegment(segments[i]);
+    } else {
+      /* Neural voice unavailable: stop rather than switch person. */
+      setSpeakState(btn, null);
+      if (activeSpeakBtn === btn) activeSpeakBtn = null;
+      return {completed:false, interrupted:false, failed:true,
+        error: got && got.error, spoken};
+    }
+    if (seq !== speakSeq) return {completed:false, interrupted:true, spoken};
   }
   setSpeakState(btn, null);
   if (activeSpeakBtn === btn) activeSpeakBtn = null;
-  return {completed:true, interrupted:false};
+  return {completed:true, interrupted:false, spoken};
+}
+
+/* Streaming voice player: segments are pushed as the chat reply
+   streams in, TTS for the first complete sentence starts while the
+   rest is still generating, and playback runs in order with the
+   next segments prefetched in parallel. Same pinned voice for every
+   segment; no browser fallback. */
+let activeVoiceSpeech = null;
+function createVoiceSpeechPlayer(btn){
+  const queue = [];
+  const fetches = [];
+  let consumed = 0;      /* chars of the full reply already queued */
+  let finished = false;
+  let cancelled = false;
+  let worker = null;
+  let tokenPromise = (async () => {
+    try{
+      if (typeof ensureFreshToken === "function") await ensureFreshToken();
+      return (typeof CHAT_CONFIG !== "undefined" && CHAT_CONFIG.accessToken) || "";
+    }catch(e){ return ""; }
+  })();
+  const startFetch = i => {
+    if (fetches[i] || i >= queue.length) return;
+    fetches[i] = tokenPromise.then(token => token
+      ? fetchTtsWithRetry(queue[i], token).then(entry => ({entry}), error => ({error}))
+      : {error: new Error("no token")});
+  };
+  const run = async () => {
+    let i = 0;
+    while (!cancelled){
+      if (i >= queue.length){
+        if (finished) break;
+        await wait(60);
+        continue;
+      }
+      startFetch(i); startFetch(i + 1);
+      const got = await fetches[i];
+      if (cancelled) break;
+      if (got && got.entry){
+        setVoiceState("speaking");
+        await playUrl(got.entry.url);
+      } else {
+        /* Voice unavailable: keep the text reply, do not switch voice. */
+        break;
+      }
+      i++;
+    }
+  };
+  const ensureWorker = () => { if (!worker) worker = run(); };
+  return {
+    pushFull(full, final = false){
+      if (cancelled) return;
+      const text = String(full || "");
+      let slice = text.slice(consumed);
+      if (!final){
+        /* Only queue up to the last complete sentence/line boundary. */
+        const m = slice.match(/^[\s\S]*[.!?؟…\n](?=\s|$)/);
+        if (!m) return;
+        slice = m[0];
+      }
+      consumed += slice.length;
+      for (const seg of voiceSegmentsFromText(slice)){
+        queue.push(seg);
+        startFetch(queue.length - 1);
+      }
+      if (queue.length) ensureWorker();
+    },
+    async finish(full){
+      this.pushFull(full, true);
+      finished = true;
+      ensureWorker();
+      await worker;
+      return {interrupted: cancelled};
+    },
+    stop(){
+      cancelled = true;
+      stopSpeaking();
+    }
+  };
+}
+function voiceSegmentsFromText(text){
+  const clean = String(text || "")
+    .replace(/:::example/g, "\n").replace(/\n:::/g, "\n")
+    .replace(/\*\*([^*]+)\*\*/g, "$1");
+  const out = [];
+  for (const line of clean.split("\n")){
+    const t = cleanSpeakText(line.replace(/^[-•]\s*/, ""));
+    if (!t) continue;
+    const max = 600;
+    for (const piece of chunkText(t, max))
+      out.push({text: piece, lang: segmentLang(piece), mode: "voice"});
+  }
+  /* Merge neighbours in the same language to reduce segment count
+     (fewer generations = faster and a steadier voice). */
+  const merged = [];
+  for (const seg of out){
+    const last = merged[merged.length - 1];
+    if (last && last.lang === seg.lang && (last.text.length + seg.text.length) <= 600)
+      last.text += (/[.!?؟…:]$/.test(last.text) ? " " : ". ") + seg.text;
+    else merged.push({...seg});
+  }
+  /* Short first chunk: audio starts sooner while the rest generates. */
+  if (merged.length && merged[0].text.length > 70){
+    const t = merged[0].text;
+    const cut = t.slice(15, 90).search(/[.!?؟…](?=\s|$)/);
+    if (cut >= 0){
+      const at = 15 + cut + 1;
+      merged.splice(0, 1,
+        {...merged[0], text: t.slice(0, at).trim()},
+        {...merged[0], text: t.slice(at).trim()});
+    }
+  }
+  return merged.filter(seg => seg.text);
 }
 /* Example-box speaker: that one sentence only. */
 function speak(text, btn){
@@ -1586,6 +1736,7 @@ async function streamReal(text, action, attachment, opts = {}){
       },
       body: JSON.stringify({
         lang, action,
+        voice: !!opts.voice,
         attachmentNoQuestion: !!opts.attachmentNoQuestion,
         requestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())),
         messages: [...history.slice(-11), {role:"user", content:text}],
@@ -1803,7 +1954,6 @@ function renderVoiceLabels(){
   $("voiceHint").textContent = v.hint;
   $("voiceEndBtn").textContent = v.end;
   $("voiceLoginBtn").textContent = v.login;
-  $("voiceYouLabel").textContent = v.you;
   $("voiceAssistantLabel").textContent = v.assistant;
   $("voiceCallBtn").setAttribute("aria-label", v.start);
   $("voiceCallBtn").title = v.start;
@@ -1823,8 +1973,12 @@ function setVoiceState(state, customText){
   if (state !== "listening") $("voiceOrb").style.setProperty("--voice-level", "0");
 }
 function showVoiceLine(which, text){
-  const line = $(which === "user" ? "voiceUserLine" : "voiceAssistantLine");
-  const span = $(which === "user" ? "voiceUserText" : "voiceAssistantText");
+  /* The user's spoken words are never written in the voice screen
+     (his explicit request); only the assistant's reply text shows,
+     updating in place after he finishes speaking. */
+  if (which !== "assistant") return;
+  const line = $("voiceAssistantLine");
+  const span = $("voiceAssistantText");
   const clean = String(text || "")
     .replace(/:::example/g, " ").replace(/\n:::/g, " ")
     .replace(/\*\*([^*]+)\*\*/g, "$1").trim();
@@ -1848,7 +2002,7 @@ function recordVoiceTurn(seq){
     let recorder;
     try {
       recorder = new MediaRecorder(voiceStream,
-        mimeType ? {mimeType, audioBitsPerSecond: 64000} : undefined);
+        mimeType ? {mimeType, audioBitsPerSecond: 128000} : undefined);
     } catch (e) {
       resolve({error: "unsupported"});
       return;
@@ -1919,13 +2073,13 @@ function recordVoiceTurn(seq){
       peakLevel = Math.max(peakLevel, rms);
       $("voiceOrb").style.setProperty("--voice-level",
         String(Math.min(1, rms * 7)));
-      if (rms >= 0.018) {
+      if (rms >= 0.014) {
         voicedMs += dt;
         lastVoiceAt = now;
-        if (voicedMs >= 180) voiceSpeechStarted = true;
+        if (voicedMs >= 150) voiceSpeechStarted = true;
       }
       const elapsed = now - startedAt;
-      if (voiceSpeechStarted && now - lastVoiceAt >= 1400 && elapsed >= 900) {
+      if (voiceSpeechStarted && now - lastVoiceAt >= 1000 && elapsed >= 800) {
         finish("silence");
         return;
       }
@@ -1954,6 +2108,9 @@ async function transcribeVoice(recording){
     crypto.randomUUID ? crypto.randomUUID() : String(Date.now()));
   if (recording.voicedMs) form.append("voicedMs", String(recording.voicedMs));
   if (recording.peakLevel) form.append("peakLevel", String(recording.peakLevel));
+  form.append("uiLang", lang);
+  form.append("action", activeMode || "talk");
+  form.append("preferredLang", activeMode === "talk" || !activeMode ? "de" : lang);
   form.append("file", recording.blob, "voice." + ext);
   let res;
   try {
@@ -2017,18 +2174,22 @@ async function voiceLoop(seq){
       await wait(1400);
       continue;
     }
-    showVoiceLine("user", heard.text);
     setVoiceState("thinking");
+    const speech = createVoiceSpeechPlayer($("voiceOrb"));
+    activeVoiceSpeech = speech;
     const result = await send(heard.text, {
       voice: true,
       action: activeMode || voiceActionFor(heard.text),
-      onDelta: full => showVoiceLine("assistant", full)
+      onDelta: full => {
+        showVoiceLine("assistant", full);
+        speech.pushFull(full);
+      }
     });
-    if (!voiceActive || seq !== voiceSeq) return;
+    if (!voiceActive || seq !== voiceSeq) { speech.stop(); return; }
     if (result && result.full && result.el) {
       showVoiceLine("assistant", result.full);
-      setVoiceState("speaking");
-      await speakSegments(replySegments(result.el), $("voiceOrb"));
+      await speech.finish(result.full);
+      if (activeVoiceSpeech === speech) activeVoiceSpeech = null;
       if (!voiceActive || seq !== voiceSeq) return;
       // Completed or interrupted: brief pause so speaker tail/echo
       // is not recorded, then listen again.
@@ -2064,7 +2225,6 @@ async function startVoiceConversation(){
   openDrawer(false);
   $("voiceOverlay").hidden = false;
   renderVoiceLabels();
-  showVoiceLine("user", "");
   showVoiceLine("assistant", "");
   if (!session) {
     setVoiceState("login", I18N[lang].voice.loginRequired);
@@ -2082,8 +2242,11 @@ async function startVoiceConversation(){
   setVoiceState("thinking", I18N[lang].voice.listening);
   try {
     voiceStream = await navigator.mediaDevices.getUserMedia({
-      audio: {echoCancellation: true, noiseSuppression: true,
-        autoGainControl: true}
+      /* Noise suppression off: on Android it clips consonants and
+         hurt Egyptian recognition. Echo cancellation stays on so
+         the assistant's own voice is not recorded. */
+      audio: {echoCancellation: true, noiseSuppression: false,
+        autoGainControl: true, channelCount: 1, sampleRate: 48000}
     });
   } catch (e) {
     if (startSeq === voiceStartSeq) {
@@ -2132,6 +2295,7 @@ function stopVoiceConversation(hide = true){
     voiceAudioCtx = null;
     voiceAnalyser = null;
   }
+  if (activeVoiceSpeech){ activeVoiceSpeech.stop(); activeVoiceSpeech = null; }
   stopSpeaking();
   if (hide) $("voiceOverlay").hidden = true;
   setVoiceState("idle", "");
@@ -2145,6 +2309,7 @@ $("voiceLoginBtn").onclick = () => {
 };
 $("voiceOrb").onclick = () => {
   if (voiceState === "speaking") {
+    if (activeVoiceSpeech) activeVoiceSpeech.stop();
     stopSpeaking(); /* interrupt: the loop resumes listening */
     return;
   }
