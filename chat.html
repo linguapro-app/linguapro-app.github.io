@@ -482,7 +482,8 @@ const I18N = {
       {t:"قواعد: حالة Dativ", d:"قبل 3 أيام"},
       {t:"مفردات السفر بالفرنسية", d:"قبل أسبوع"}
     ],
-    welcome:"أهلًا بيك 👋 أنا مساعدك في اللغات. اسألني عن قاعدة، أو اطلب ترجمة، أو اتدرب معايا على محادثة. فعّل وضع من الأزرار اللي تحت واكتب رسالتك، أو اسأل على طول."
+    welcome:"أهلاً بيك 👋 أنا لينجو، صاحبك في تعلم اللغات. اسألني عن قاعدة، ابعتلي جملة أصححها، أو اتكلم معايا بالألماني.",
+    welcomeNamed:"أهلاً يا {name} 👋 أنا لينجو، صاحبك في تعلم اللغات. اسألني عن قاعدة، ابعتلي جملة أصححها، أو اتكلم معايا بالألماني."
   },
   en: {
     dir:"ltr", lang:"en",
@@ -530,7 +531,8 @@ const I18N = {
       {t:"Grammar: the Dativ case", d:"3 days ago"},
       {t:"Travel vocabulary in French", d:"A week ago"}
     ],
-    welcome:"Hi 👋 I'm your language assistant. Ask me about a grammar rule, request a translation, or practice a conversation with me. Try the buttons below or just type your question."
+    welcome:"Hey 👋 I'm Lingo, your language-learning buddy. Ask me about a grammar rule, send me a sentence to correct, or chat with me in German.",
+    welcomeNamed:"Hey {name} 👋 I'm Lingo, your language-learning buddy. Ask me about a grammar rule, send me a sentence to correct, or chat with me in German."
   }
 };
 
@@ -761,6 +763,27 @@ function actionsHTML(){
     <button data-act="copy">${ico.copy}<span>${a.copy}</span></button>
     <button data-act="listen">${ico.listen}<span>${a.listen}</span></button>
   </div>`;
+}
+
+/* Welcome message, personalized with the app display name
+   (friend_profiles.name, loaded by loadAppName). Guests and users
+   with no name get the same text without the name. */
+function welcomeText(escapeName = true){
+  const name = session && session.user && (session.user.name || "").trim();
+  if (!name) return I18N[lang].welcome;
+  return I18N[lang].welcomeNamed.replace("{name}", escapeName ? esc(name) : name);
+}
+function showWelcome(){ streamReply([{p: welcomeText()}]); }
+/* The app name can arrive after the welcome already streamed (session
+   restore / fresh login); refresh it in place while it is still the
+   only message on screen. */
+function refreshWelcome(tries = 0){
+  if (history.length || currentConvId) return;
+  const msgs = wrap.querySelectorAll(".msg-ai");
+  if (msgs.length !== 1) return;
+  if (busy){ if (tries < 10) setTimeout(()=>refreshWelcome(tries + 1), 400); return; }
+  const p = msgs[0].querySelector("p");
+  if (p) p.textContent = welcomeText(false);
 }
 
 /* Simulated streaming: reveal blocks, typing plain-text paragraphs word by word. */
@@ -1154,7 +1177,7 @@ async function logout(){
   conversations = []; currentConvId = null; usageUsed = null; openPanel = "";
   history = []; wrap.innerHTML = ""; clearPendingAttachment(true);
   renderChatList(); renderUsage(); renderPanel();
-  streamReply([{p: I18N[lang].welcome}]);
+  showWelcome();
   openDrawer(false); showLogin(true);
 }
 function showLogin(show){
@@ -1346,7 +1369,7 @@ async function openConversation(id){
     el.appendChild(act.firstElementChild);
     wrap.appendChild(el); wireActions(el);
   }
-  if (!msgs.length) streamReply([{p: I18N[lang].welcome}]);
+  if (!msgs.length) showWelcome();
   renderChatList(); openDrawer(false); scrollDown();
 }
 async function deleteConversation(id){
@@ -1356,7 +1379,7 @@ async function deleteConversation(id){
   conversations = conversations.filter(c => c.id !== id);
   if (currentConvId === id){
     currentConvId = null; history = []; wrap.innerHTML = "";
-    streamReply([{p: I18N[lang].welcome}]);
+    showWelcome();
   }
   renderChatList();
 }
@@ -1390,7 +1413,7 @@ async function loadAppName(){
   const name = rows && rows[0] && (rows[0].name || "").trim();
   if (name && name !== session.user.name){
     session.user.name = name;
-    saveSession(); renderAccount(); renderPanel();
+    saveSession(); renderAccount(); renderPanel(); refreshWelcome();
   }
 }
 async function loadUsage(){
@@ -1633,7 +1656,7 @@ function newChat(){
   renderChips(); renderChatList();
   wrap.innerHTML = "";
   openDrawer(false);
-  streamReply([{p: I18N[lang].welcome}]);
+  showWelcome();
 }
 $("newChatBtn").onclick = newChat;
 $("drawerNew").onclick = newChat;
@@ -1716,7 +1739,7 @@ function setLang(next){
   $("accountDemoNote").textContent = "";
   $("langAr").classList.toggle("on", lang === "ar");
   $("langEn").classList.toggle("on", lang === "en");
-  renderChips(); renderChatList(); renderAttachmentPreview();
+  renderChips(); renderChatList(); renderAttachmentPreview(); refreshWelcome();
 }
 $("langAr").onclick = ()=> setLang("ar");
 $("langEn").onclick = ()=> setLang("en");
@@ -1761,7 +1784,7 @@ function renderPanel(){
     conversations = []; currentConvId = null; history = [];
     wrap.innerHTML = "";
     renderChatList();
-    streamReply([{p: I18N[lang].welcome}]);
+    showWelcome();
   };
 }
 document.querySelectorAll("[data-account-opt]").forEach(btn=>{
@@ -1778,7 +1801,7 @@ wireLogin();
 restoreSession().then(loggedIn => {
   if (!loggedIn && !sessionStorage.getItem("lp_chat_guest")) showLogin(true);
 });
-streamReply([{p: I18N[lang].welcome}]);
+showWelcome();
 </script>
 </body>
 </html>
