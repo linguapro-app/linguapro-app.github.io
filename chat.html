@@ -32,7 +32,10 @@
     padding:12px 16px; background:var(--bg);
     border-bottom:1px solid rgba(255,255,255,.04); flex:0 0 auto; z-index:5;
   }
-  header .title{font-weight:700;font-size:18px;letter-spacing:.2px}
+  header .header-start{display:flex;align-items:center;gap:6px;min-width:0}
+  header .brand{display:flex;align-items:center;gap:9px;min-width:0}
+  header .brand-logo{width:36px;height:36px;border-radius:10px;display:block;flex:0 0 auto}
+  header .title{font-weight:700;font-size:18px;letter-spacing:.2px;white-space:nowrap}
   header .title span{color:var(--emerald)}
   .icon-btn{
     width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
@@ -251,10 +254,15 @@
 <body>
 
 <header>
-  <button class="icon-btn" id="menuBtn" aria-label="Menu">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-  </button>
-  <div class="title">Lingua<span>Pro</span></div>
+  <div class="header-start">
+    <button class="icon-btn" id="menuBtn" aria-label="Menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <div class="brand">
+      <img class="brand-logo" src="data:image/webp;base64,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" alt="" width="36" height="36">
+      <div class="title">Lingua<span>Pro</span></div>
+    </div>
+  </div>
   <button class="icon-btn" id="newChatBtn" aria-label="New chat">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
   </button>
